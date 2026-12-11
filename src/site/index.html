@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RStudio Themes for Positron</title>
+    <meta name="description" content="Use your RStudio theme in Positron. All of RStudio's editor themes and rsthemes, plus a converter for your own .rstheme files." />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>RStudio Themes for Positron</h1>
+      <p class="lede">
+        Switching from RStudio? Bring your theme along. The extension includes all 34 of RStudio's editor themes and the
+        119 themes from <a href="https://www.garrickadenbuie.com/project/rsthemes/">rsthemes</a>. For any other
+        <code>.rstheme</code> file, use the converter below.
+      </p>
+    </header>
+
+    <main>
+      <section id="install">
+        <h2>Install the extension</h2>
+        <p>
+          In Positron, open the Extensions view, search for <strong>RStudio Themes for Positron</strong>, and click
+          Install. Then run <kbd>RStudio Themes: Use My RStudio Theme</kbd> from the Command Palette to switch to the
+          theme you use in RStudio, or <kbd>RStudio Themes: Browse RStudio Themes...</kbd> to try them all.
+        </p>
+        <p>
+          The extension can also convert themes for you: run <kbd>RStudio Themes: Convert RStudio Theme...</kbd> to
+          convert the themes you added to RStudio, a <code>.rstheme</code> file, or a URL.
+        </p>
+      </section>
+
+      <section id="convert">
+        <h2>Convert a theme</h2>
+        <p>Everything happens in your browser; your theme isn't uploaded anywhere.</p>
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a .rstheme file">
+          <strong>Drop a <code>.rstheme</code> file here</strong> or click to choose one
+          <input id="file" type="file" accept=".rstheme,.css,text/css" hidden />
+        </div>
+        <div class="alternatives">
+          <form id="url-form">
+            <label for="url">Or enter its URL</label>
+            <div class="row">
+              <input id="url" type="url" required placeholder="https://github.com/user/repo/blob/main/theme.rstheme" />
+              <button type="submit">Convert</button>
+            </div>
+          </form>
+          <details>
+            <summary>Or paste its CSS</summary>
+            <form id="paste-form">
+              <textarea id="paste" rows="6" required placeholder="/* rs-theme-name: My Theme */&#10;/* rs-theme-is-dark: TRUE */&#10;.ace_editor { ... }"></textarea>
+              <button type="submit">Convert</button>
+            </form>
+          </details>
+        </div>
+        <p id="error" class="error" hidden></p>
+
+        <div id="result" hidden>
+          <div class="result-header">
+            <label for="theme-name">Theme name</label>
+            <input id="theme-name" type="text" spellcheck="false" />
+            <span id="result-origin" class="muted"></span>
+          </div>
+          <p id="bundled-note" class="note" hidden></p>
+          <p id="warnings" class="warning" hidden></p>
+          <div class="previews">
+            <figure>
+              <figcaption>In RStudio</figcaption>
+              <iframe id="rstudio-preview" title="Preview in RStudio" sandbox=""></iframe>
+            </figure>
+            <figure>
+              <figcaption>In Positron</figcaption>
+              <div id="positron-preview" class="positron-frame"></div>
+            </figure>
+          </div>
+          <div class="downloads">
+            <button id="download-vsix" class="primary">Download extension (.vsix)</button>
+            <button id="download-json">Download theme (.json)</button>
+          </div>
+          <p class="muted">
+            To install the <code>.vsix</code> in Positron, run <kbd>Extensions: Install from VSIX...</kbd> from the
+            Command Palette and choose the file. The theme then appears in the color theme picker
+            (<kbd>Preferences: Color Theme</kbd>).
+          </p>
+        </div>
+      </section>
+
+      <section id="themes">
+        <h2>Included themes</h2>
+        <div class="filters">
+          <select id="filter-source" aria-label="Source">
+            <option value="all">All sources</option>
+            <option value="rstudio">RStudio</option>
+            <option value="rsthemes">rsthemes</option>
+            <option value="rsthemes-base16">rsthemes base16</option>
+          </select>
+          <select id="filter-mode" aria-label="Light or dark">
+            <option value="all">Light and dark</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+          <input id="filter-query" type="search" placeholder="Search" aria-label="Search themes" />
+          <span id="gallery-count" class="muted"></span>
+        </div>
+        <div id="gallery" class="gallery"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Made by <a href="https://jeroenjanssens.com">Jeroen Janssens</a>.
+        <a href="https://github.com/jeroenjanssens/positron-rstudio-themes">Source on GitHub</a>.
+        Themes from <a href="https://github.com/rstudio/rstudio">RStudio</a> and
+        <a href="https://github.com/gadenbuie/rsthemes">rsthemes</a> by Garrick Aden-Buie.
+      </p>
+    </footer>
+  </body>
+</html>

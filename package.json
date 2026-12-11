@@ -1,0 +1,894 @@
+{
+  "name": "positron-rstudio-themes",
+  "displayName": "RStudio Themes for Positron",
+  "description": "All of RStudio's editor themes and rsthemes for Positron, plus a converter for your own .rstheme files.",
+  "version": "0.1.0",
+  "publisher": "jeroenjanssens",
+  "author": "Jeroen Janssens",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://positron-rstudio-themes.jeroenjanssens.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeroenjanssens/positron-rstudio-themes"
+  },
+  "bugs": "https://github.com/jeroenjanssens/positron-rstudio-themes/issues",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "rstudio",
+    "positron",
+    "rstheme",
+    "rsthemes",
+    "theme",
+    "color-theme",
+    "r"
+  ],
+  "galleryBanner": {
+    "color": "#1e2a35",
+    "theme": "dark"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "positronRstudioThemes.useRStudioTheme",
+        "title": "Use My RStudio Theme",
+        "category": "RStudio Themes"
+      },
+      {
+        "command": "positronRstudioThemes.selectTheme",
+        "title": "Browse RStudio Themes...",
+        "category": "RStudio Themes"
+      },
+      {
+        "command": "positronRstudioThemes.convertTheme",
+        "title": "Convert RStudio Theme...",
+        "category": "RStudio Themes"
+      },
+      {
+        "command": "positronRstudioThemes.convertFile",
+        "title": "Convert to Positron Theme",
+        "category": "RStudio Themes"
+      },
+      {
+        "command": "positronRstudioThemes.openWebsite",
+        "title": "Open Online Converter",
+        "category": "RStudio Themes"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "positronRstudioThemes.convertFile",
+          "when": "resourceExtname == .rstheme"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "positronRstudioThemes.convertFile",
+          "when": "resourceExtname == .rstheme",
+          "group": "navigation@90"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "positronRstudioThemes.convertFile",
+          "when": "resourceExtname == .rstheme"
+        }
+      ]
+    },
+    "languages": [
+      {
+        "id": "css",
+        "extensions": [
+          ".rstheme"
+        ]
+      }
+    ],
+    "themes": [
+      {
+        "label": "RStudio Ambiance",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-ambiance.json"
+      },
+      {
+        "label": "RStudio Chaos",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-chaos.json"
+      },
+      {
+        "label": "RStudio Chrome",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-chrome.json"
+      },
+      {
+        "label": "RStudio Clouds",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-clouds.json"
+      },
+      {
+        "label": "RStudio Clouds Midnight",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-clouds-midnight.json"
+      },
+      {
+        "label": "RStudio Cobalt",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-cobalt.json"
+      },
+      {
+        "label": "RStudio Crimson Editor",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-crimson-editor.json"
+      },
+      {
+        "label": "RStudio Dawn",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-dawn.json"
+      },
+      {
+        "label": "RStudio Dracula",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-dracula.json"
+      },
+      {
+        "label": "RStudio Dreamweaver",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-dreamweaver.json"
+      },
+      {
+        "label": "RStudio Eclipse",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-eclipse.json"
+      },
+      {
+        "label": "RStudio Gob",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-gob.json"
+      },
+      {
+        "label": "RStudio Idle Fingers",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-idle-fingers.json"
+      },
+      {
+        "label": "RStudio iPlastic",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-iplastic.json"
+      },
+      {
+        "label": "RStudio Katzenmilch",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-katzenmilch.json"
+      },
+      {
+        "label": "RStudio Kr Theme",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-kr-theme.json"
+      },
+      {
+        "label": "RStudio Material",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-material.json"
+      },
+      {
+        "label": "RStudio Merbivore",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-merbivore.json"
+      },
+      {
+        "label": "RStudio Merbivore Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-merbivore-soft.json"
+      },
+      {
+        "label": "RStudio Mono Industrial",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-mono-industrial.json"
+      },
+      {
+        "label": "RStudio Monokai",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-monokai.json"
+      },
+      {
+        "label": "RStudio Pastel On Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-pastel-on-dark.json"
+      },
+      {
+        "label": "RStudio Solarized Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-solarized-dark.json"
+      },
+      {
+        "label": "RStudio Solarized Light",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-solarized-light.json"
+      },
+      {
+        "label": "RStudio SQL Server",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-sql-server.json"
+      },
+      {
+        "label": "RStudio Textmate",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-textmate-default.json"
+      },
+      {
+        "label": "RStudio Tomorrow",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-tomorrow.json"
+      },
+      {
+        "label": "RStudio Tomorrow Night",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-tomorrow-night.json"
+      },
+      {
+        "label": "RStudio Tomorrow Night Blue",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-tomorrow-night-blue.json"
+      },
+      {
+        "label": "RStudio Tomorrow Night Bright",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-tomorrow-night-bright.json"
+      },
+      {
+        "label": "RStudio Tomorrow Night 80s",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-tomorrow-night-80s.json"
+      },
+      {
+        "label": "RStudio Twilight",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-twilight.json"
+      },
+      {
+        "label": "RStudio Vibrant Ink",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rstudio-vibrant-ink.json"
+      },
+      {
+        "label": "RStudio Xcode",
+        "uiTheme": "vs",
+        "path": "./themes/rstudio-xcode.json"
+      },
+      {
+        "label": "rsthemes a11y-dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-a11y-dark.json"
+      },
+      {
+        "label": "rsthemes a11y-light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-a11y-light.json"
+      },
+      {
+        "label": "rsthemes Elm dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-elm-dark.json"
+      },
+      {
+        "label": "rsthemes Elm light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-elm-light.json"
+      },
+      {
+        "label": "rsthemes Embark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-embark.json"
+      },
+      {
+        "label": "rsthemes Everforest Dark Hard",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-everforest-dark-hard.json"
+      },
+      {
+        "label": "rsthemes Everforest Dark Medium",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-everforest-dark-medium.json"
+      },
+      {
+        "label": "rsthemes Everforest Dark Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-everforest-dark-soft.json"
+      },
+      {
+        "label": "rsthemes Everforest Light Hard",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-everforest-light-hard.json"
+      },
+      {
+        "label": "rsthemes Everforest Light Medium",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-everforest-light-medium.json"
+      },
+      {
+        "label": "rsthemes Everforest Light Soft",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-everforest-light-soft.json"
+      },
+      {
+        "label": "rsthemes Fairyfloss",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-fairyfloss.json"
+      },
+      {
+        "label": "rsthemes Flat White",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-flat-white.json"
+      },
+      {
+        "label": "rsthemes GitHub",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-github.json"
+      },
+      {
+        "label": "rsthemes Horizon Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-horizon-dark.json"
+      },
+      {
+        "label": "rsthemes Material Darker",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-material-darker.json"
+      },
+      {
+        "label": "rsthemes Material Lighter",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-material-lighter.json"
+      },
+      {
+        "label": "rsthemes Material Ocean",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-material-ocean.json"
+      },
+      {
+        "label": "rsthemes Material Palenight",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-material-palenight.json"
+      },
+      {
+        "label": "rsthemes Material",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-material.json"
+      },
+      {
+        "label": "rsthemes Night Owl",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-night-owl.json"
+      },
+      {
+        "label": "rsthemes Nord Polar Night Aurora",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-nord-polar-night-aurora.json"
+      },
+      {
+        "label": "rsthemes Nord Snow Storm",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-nord-snow-storm.json"
+      },
+      {
+        "label": "rsthemes Oceanic Plus",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-oceanic-plus.json"
+      },
+      {
+        "label": "rsthemes One Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-one-dark.json"
+      },
+      {
+        "label": "rsthemes One Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-one-light.json"
+      },
+      {
+        "label": "rsthemes Rosé Pine Dawn",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-rose-pine-dawn.json"
+      },
+      {
+        "label": "rsthemes Rosé Pine Moon",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-rose-pine-moon.json"
+      },
+      {
+        "label": "rsthemes Rosé Pine",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-rose-pine.json"
+      },
+      {
+        "label": "rsthemes Serendipity Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-serendipity-dark.json"
+      },
+      {
+        "label": "rsthemes Serendipity Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-serendipity-light.json"
+      },
+      {
+        "label": "rsthemes Solarized Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-solarized-dark.json"
+      },
+      {
+        "label": "rsthemes Solarized Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-solarized-light.json"
+      },
+      {
+        "label": "rsthemes Yule RStudio (Reduced Motion)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-yule-rstudio-reduced-motion.json"
+      },
+      {
+        "label": "rsthemes Yule RStudio",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-yule-rstudio.json"
+      },
+      {
+        "label": "rsthemes base16 3024",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-3024.json"
+      },
+      {
+        "label": "rsthemes base16 Apathy",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-apathy.json"
+      },
+      {
+        "label": "rsthemes base16 Ashes",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-ashes.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Cave Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-cave-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Cave",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-cave.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Dune Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-dune-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Dune",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-dune.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Estuary Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-estuary-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Estuary",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-estuary.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Forest Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-forest-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Forest",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-forest.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Heath Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-heath-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Heath",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-heath.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Lakeside Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-lakeside-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Lakeside",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-lakeside.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Plateau Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-plateau-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Plateau",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-plateau.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Savanna Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-savanna-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Savanna",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-savanna.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Seaside Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-seaside-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Seaside",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-seaside.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Sulphurpool Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-atelier-sulphurpool-light.json"
+      },
+      {
+        "label": "rsthemes base16 Atelier Sulphurpool",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-atelier-sulphurpool.json"
+      },
+      {
+        "label": "rsthemes base16 Bespin",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-bespin.json"
+      },
+      {
+        "label": "rsthemes base16 Brewer",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-brewer.json"
+      },
+      {
+        "label": "rsthemes base16 Bright",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-bright.json"
+      },
+      {
+        "label": "rsthemes base16 Chalk",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-chalk.json"
+      },
+      {
+        "label": "rsthemes base16 Codeschool",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-codeschool.json"
+      },
+      {
+        "label": "rsthemes base16 Cupcake",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-cupcake.json"
+      },
+      {
+        "label": "rsthemes base16 Darktooth",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-darktooth.json"
+      },
+      {
+        "label": "rsthemes base16 Default Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-default-dark.json"
+      },
+      {
+        "label": "rsthemes base16 Default Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-default-light.json"
+      },
+      {
+        "label": "rsthemes base16 Dracula",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-dracula.json"
+      },
+      {
+        "label": "rsthemes base16 Eighties",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-eighties.json"
+      },
+      {
+        "label": "rsthemes base16 Embers",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-embers.json"
+      },
+      {
+        "label": "rsthemes base16 Flat",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-flat.json"
+      },
+      {
+        "label": "rsthemes base16 Google Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-google-dark.json"
+      },
+      {
+        "label": "rsthemes base16 Google Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-google-light.json"
+      },
+      {
+        "label": "rsthemes base16 Grayscale Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-grayscale-dark.json"
+      },
+      {
+        "label": "rsthemes base16 Grayscale Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-grayscale-light.json"
+      },
+      {
+        "label": "rsthemes base16 Green Screen",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-green-screen.json"
+      },
+      {
+        "label": "rsthemes base16 Gruvbox dark, hard",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-gruvbox-dark-hard.json"
+      },
+      {
+        "label": "rsthemes base16 Gruvbox dark, medium",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-gruvbox-dark-medium.json"
+      },
+      {
+        "label": "rsthemes base16 Gruvbox dark, pale",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-gruvbox-dark-pale.json"
+      },
+      {
+        "label": "rsthemes base16 Gruvbox dark, soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-gruvbox-dark-soft.json"
+      },
+      {
+        "label": "rsthemes base16 Gruvbox light, hard",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-gruvbox-light-hard.json"
+      },
+      {
+        "label": "rsthemes base16 Gruvbox light, medium",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-gruvbox-light-medium.json"
+      },
+      {
+        "label": "rsthemes base16 Gruvbox light, soft",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-gruvbox-light-soft.json"
+      },
+      {
+        "label": "rsthemes base16 Harmonic16 Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-harmonic16-dark.json"
+      },
+      {
+        "label": "rsthemes base16 Harmonic16 Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-harmonic16-light.json"
+      },
+      {
+        "label": "rsthemes base16 Hopscotch",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-hopscotch.json"
+      },
+      {
+        "label": "rsthemes base16 IR Black",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-ir-black.json"
+      },
+      {
+        "label": "rsthemes base16 Isotope",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-isotope.json"
+      },
+      {
+        "label": "rsthemes base16 London Tube",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-london-tube.json"
+      },
+      {
+        "label": "rsthemes base16 Macintosh",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-macintosh.json"
+      },
+      {
+        "label": "rsthemes base16 Marrakesh",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-marrakesh.json"
+      },
+      {
+        "label": "rsthemes base16 Materia",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-materia.json"
+      },
+      {
+        "label": "rsthemes base16 Mexico Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-mexico-light.json"
+      },
+      {
+        "label": "rsthemes base16 Mocha",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-mocha.json"
+      },
+      {
+        "label": "rsthemes base16 Monokai",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-monokai.json"
+      },
+      {
+        "label": "rsthemes base16 Nord",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-nord.json"
+      },
+      {
+        "label": "rsthemes base16 Ocean",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-ocean.json"
+      },
+      {
+        "label": "rsthemes base16 OceanicNext",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-oceanicnext.json"
+      },
+      {
+        "label": "rsthemes base16 OneDark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-onedark.json"
+      },
+      {
+        "label": "rsthemes base16 Paraiso",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-paraiso.json"
+      },
+      {
+        "label": "rsthemes base16 PhD",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-phd.json"
+      },
+      {
+        "label": "rsthemes base16 Pico",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-pico.json"
+      },
+      {
+        "label": "rsthemes base16 Pop",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-pop.json"
+      },
+      {
+        "label": "rsthemes base16 Railscasts",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-railscasts.json"
+      },
+      {
+        "label": "rsthemes base16 Rebecca",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-rebecca.json"
+      },
+      {
+        "label": "rsthemes base16 Seti UI",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-seti-ui.json"
+      },
+      {
+        "label": "rsthemes base16 Shapeshifter",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-shapeshifter.json"
+      },
+      {
+        "label": "rsthemes base16 Solar Flare",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-solar-flare.json"
+      },
+      {
+        "label": "rsthemes base16 Solarized Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-solarized-dark.json"
+      },
+      {
+        "label": "rsthemes base16 Solarized Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-solarized-light.json"
+      },
+      {
+        "label": "rsthemes base16 Spacemacs",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-spacemacs.json"
+      },
+      {
+        "label": "rsthemes base16 Summerfruit Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-summerfruit-dark.json"
+      },
+      {
+        "label": "rsthemes base16 Summerfruit Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-summerfruit-light.json"
+      },
+      {
+        "label": "rsthemes base16 Tomorrow Night",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-tomorrow-night.json"
+      },
+      {
+        "label": "rsthemes base16 Tomorrow",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-tomorrow.json"
+      },
+      {
+        "label": "rsthemes base16 Twilight",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-twilight.json"
+      },
+      {
+        "label": "rsthemes base16 Unikitty Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-unikitty-dark.json"
+      },
+      {
+        "label": "rsthemes base16 Unikitty Light",
+        "uiTheme": "vs",
+        "path": "./themes/rsthemes-base16-base16-unikitty-light.json"
+      },
+      {
+        "label": "rsthemes base16 Woodland",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rsthemes-base16-base16-woodland.json"
+      }
+    ]
+  },
+  "scripts": {
+    "fetch-themes": "tsx scripts/fetch-themes.ts",
+    "build:themes": "tsx scripts/build-themes.ts",
+    "build:extension": "node scripts/build.js extension",
+    "build:site": "node scripts/build.js site",
+    "build": "npm run build:themes && node scripts/build.js",
+    "watch:site": "node scripts/build.js site --serve",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "npm run build && vsce package --no-dependencies",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  },
+  "icon": "images/icon.png"
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+site-dist/
+themes/
+src/generated/
+*.vsix
+.DS_Store
+test/.cache/
