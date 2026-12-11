@@ -9,6 +9,9 @@ const LINE_HEIGHT = 20;
 
 const escapeHtml = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
 
+// RStudio shows the last type of a fallback chain like "variable.parameter|identifier"
+const aceClasses = (type: string) => type.split("|").at(-1)!.split(".").map((p) => "ace_" + p).join(" ");
+
 /** HTML document for an iframe that renders the sample with the original theme CSS. */
 export function rstudioDocument(css: string, dark: boolean): string {
   const gutter = SAMPLE.map(
@@ -17,7 +20,7 @@ export function rstudioDocument(css: string, dark: boolean): string {
   const lines = SAMPLE.map(
     (line) =>
       `<div class="ace_line">${line
-        .map((t) => (t.ace === "text" ? escapeHtml(t.text) : `<span class="${t.ace.split(".").map((p) => "ace_" + p).join(" ")}">${escapeHtml(t.text)}</span>`))
+        .map((t) => (t.ace === "text" ? escapeHtml(t.text) : `<span class="${aceClasses(t.ace)}">${escapeHtml(t.text)}</span>`))
         .join("")}</div>`,
   ).join("");
   // Layout that Ace normally sets itself; the theme provides the colors

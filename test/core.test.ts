@@ -1,6 +1,6 @@
 import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { findColor, parseColor, toHex } from "../src/core/color.ts";
+import { contrast, findColor, parseColor, toHex } from "../src/core/color.ts";
 import { aceTokenForeground, convertRsTheme } from "../src/core/convert.ts";
 import { parseCss, parseSelector, readMetadata } from "../src/core/css.ts";
 import { resolveStyle } from "../src/core/textmate.ts";
@@ -111,7 +111,7 @@ describe("convertRsTheme", () => {
     expect(aceTokenForeground(THEME, "comment")).toBe("#889098");
   });
 
-  it("maps R scopes to RStudio's colors", () => {
+  it("maps R scopes to the theme's colors", () => {
     expect(color(["keyword"])).toBe("#ff8800");
     expect(color(["meta.function.definition", "keyword.other"])).toBe("#ff8800");
     expect(color(["keyword.operator"])).toBe("#88ccff");
@@ -120,10 +120,13 @@ describe("convertRsTheme", () => {
     expect(color(["string.quoted.double"])).toBe("#a0e070");
     expect(color(["constant.numeric"])).toBe("#f0a0f0");
     expect(color(["comment.line"])).toBe("#889098");
-    // RStudio doesn't highlight function calls or arguments by default,
-    // even though the theme colors support.function and variable
-    expect(color(["meta.function-call", "entity.name.function"])).toBe("#e0e0e0");
-    expect(color(["meta.bracket", "variable.parameter"])).toBe("#e0e0e0");
+    // Function calls like RStudio's "Highlight R function calls" mode
+    expect(color(["meta.function-call", "entity.name.function"])).toBe("#ffee00");
+    // pkg:: is identifier.support.class in that mode; this theme doesn't color it
+    expect(color(["entity.name.namespace.r"])).toBe("#e0e0e0");
+    // Parameters get the theme's variable color, which RStudio can't show
+    expect(color(["meta.bracket", "variable.parameter"])).toBe("#ff00ff");
+    expect(color(["meta.function.definition", "variable.parameter"])).toBe("#ff00ff");
     // Roxygen @param arguments are identifier.support.function in RStudio
     expect(color(["variable.parameter"])).toBe("#ffee00");
     expect(resolveStyle(theme, ["source.r", "keyword"]).fontStyle).toBe("bold");
@@ -132,14 +135,48 @@ describe("convertRsTheme", () => {
   });
 
   it("keeps generic scopes for other languages", () => {
+    const js = (scopes: string[]) => resolveStyle(theme, ["source.js", ...scopes]).foreground;
+    expect(js(["support.function.dom.js"])).toBe("#ffee00");
+    expect(js(["variable.parameter.js"])).toBe("#ff00ff");
     const python = (scopes: string[]) => resolveStyle(theme, ["source.python", ...scopes]).foreground;
     expect(python(["support.function.builtin.python"])).toBe("#ffee00");
-    expect(python(["variable.parameter.function.python"])).toBe("#ff00ff");
+    expect(python(["meta.function.parameters.python", "variable.parameter.function.language.python"])).toBe("#ff00ff");
+    expect(python(["meta.function-call.python", "meta.function-call.generic.python"])).toBe("#ffee00");
+    // Plain names stay plain, even though the theme colors .ace_variable
+    expect(python([])).toBe("#e0e0e0");
   });
 
-  it("colors brackets like RStudio instead of rainbow colors", () => {
-    expect(theme.colors["editorBracketHighlight.foreground1"]).toBe("#88ccff");
-    expect(theme.colors["editorBracketHighlight.foreground6"]).toBe("#88ccff");
+  it("uses RStudio's rainbow parentheses for bracket pairs", () => {
+    expect([1, 2, 6].map((i) => theme.colors[`editorBracketHighlight.foreground${i}`])).toEqual(["#ed90a4", "#d3a263", "#94a9ec"]);
+    // ...unless the theme defines its own
+    const rainbow = convertRsTheme(THEME + ".ace_paren_color_0 { color: #123456 }").theme;
+    expect(rainbow.colors["editorBracketHighlight.foreground1"]).toBe("#123456");
+  });
+
+  it("derives status, git, and symbol colors from the theme", () => {
+    const c = theme.colors;
+    // The console's red (readable enough on this background to keep as is)
+    expect(c["editorError.foreground"]).toBe("#cc3333");
+    expect(c["gitDecoration.deletedResourceForeground"]).toBe("#cc3333");
+    // A console color that's too dark for the background is lightened
+    const dim = convertRsTheme(THEME.replace(".xtermColor1 { color: #cc3333 !important; }", ".xtermColor1 { color: #400000 !important; }")).theme;
+    expect(dim.colors["terminal.ansiRed"]).toBe("#400000");
+    expect(contrast(parseColor(dim.colors["editorError.foreground"])!, parseColor(dim.colors["editor.background"])!)).toBeGreaterThanOrEqual(3);
+    expect(contrast(parseColor(c["editorError.foreground"])!, parseColor(c["editor.background"])!)).toBeGreaterThanOrEqual(3);
+    // Symbol icons in the syntax colors
+    expect(c["symbolIcon.functionForeground"]).toBe("#ffee00");
+    expect(c["symbolIcon.keywordForeground"]).toBe("#ff8800");
+    expect(c["symbolIcon.stringForeground"]).toBe("#a0e070");
+    expect(c["symbolIcon.variableForeground"]).toBe("#ff00ff");
+  });
+
+  it("maps semantic tokens to the theme's colors", () => {
+    expect(theme.semanticHighlighting).toBe(true);
+    expect(theme.semanticTokenColors.parameter.foreground).toBe("#ff00ff");
+    expect(theme.semanticTokenColors.variable.foreground).toBe("#e0e0e0");
+    expect(theme.semanticTokenColors.function.foreground).toBe("#ffee00");
+    expect(theme.semanticTokenColors.keyword).toEqual({ foreground: "#ff8800", fontStyle: "bold" });
+    expect(theme.semanticTokenColors.comment).toEqual({ foreground: "#889098", fontStyle: "italic" });
   });
 
   it("only emits valid hex colors", () => {

@@ -43,6 +43,8 @@ export interface ColorTheme {
   type: "dark" | "light";
   colors: Record<string, string>;
   tokenColors: TokenColor[];
+  semanticHighlighting: boolean;
+  semanticTokenColors: Record<string, { foreground?: string; fontStyle?: string }>;
 }
 
 export interface ConversionResult {
@@ -191,6 +193,19 @@ class Stylesheet {
     return undefined;
   }
 
+  /**
+   * Like tokenStyle, for a fallback chain such as "variable.parameter|identifier":
+   * the first type the theme gives a color, else the last one.
+   */
+  chainStyle(chain: string): TokenStyle {
+    const types = chain.split("|");
+    for (const type of types) {
+      const style = this.tokenStyle(type);
+      if (style.color) return style;
+    }
+    return this.tokenStyle(types.at(-1)!);
+  }
+
   /** Compute the style RStudio would give a token of this Ace type, e.g. "keyword.operator". */
   tokenStyle(type: string): TokenStyle {
     const classes = new Set(type.split(".").map((p) => "ace_" + p));
@@ -219,8 +234,16 @@ class Stylesheet {
   }
 }
 
+const COMMON_TYPES = [
+  "comment", "string", "string.regexp", "constant.numeric", "constant.language", "constant.character", "keyword",
+  "keyword.control", "keyword.operator", "storage", "storage.type", "storage.modifier", "support.function",
+  "support.class", "support.type", "support.constant", "entity.name.function", "entity.name.type", "entity.name.tag",
+  "entity.other.attribute-name", "variable", "variable.parameter", "variable.language", "markup.heading", "invalid",
+];
+
 // TextMate scopes (VS Code grammars) and the Ace token type RStudio uses for
-// the same thing. Later entries are more specific and override earlier ones.
+// the same thing, mostly for Markdown and Quarto (RStudio's R Markdown mode).
+// Later entries are more specific and override earlier ones.
 const BRIDGES: [scopes: string[], aceType: string][] = [
   [["punctuation.definition.comment"], "comment"],
   [["punctuation.definition.string"], "string"],
@@ -238,23 +261,21 @@ const BRIDGES: [scopes: string[], aceType: string][] = [
 ];
 
 // Positron's R grammar (extensions/positron-r/syntaxes/r.tmGrammar.src.json)
-// versus RStudio's R tokenizer (src/gwt/acesupport/acemode/r_highlight_rules.js),
-// with RStudio's default of not highlighting function calls. Every entry gets
-// an explicit color, so that generic rules (e.g. `variable`, `entity.name.function`)
-// meant for other languages don't leak into R code.
+// versus RStudio's R tokenizer (src/gwt/acesupport/acemode/r_highlight_rules.js).
+// We use RStudio's "Highlight R function calls" mode, which colors calls and
+// `pkg::` and treats commas as operators, and color parameters too, which
+// RStudio can't. Types like "variable.parameter|identifier" are fallback
+// chains: the first one the theme colors wins. Every entry gets an explicit
+// color, so that generic rules meant for other languages don't leak into R.
 const R_SCOPES: [scopes: string[], aceType: string][] = [
   [["source.r"], "text"],
+  [["source.r variable.object"], "identifier"],
+  [["source.r entity.name.namespace.r"], "identifier.support.class"],
+  [["source.r entity.name.function", "source.r meta.function-call entity.name.function"], "identifier.support.function"],
   [
-    [
-      "source.r variable.object",
-      "source.r entity.name.namespace.r",
-      "source.r meta.bracket variable.parameter",
-      "source.r meta.function.definition variable.parameter",
-      "source.r meta.function-call variable.parameter",
-    ],
-    "identifier",
+    ["source.r meta.bracket variable.parameter", "source.r meta.function.definition variable.parameter", "source.r meta.function-call variable.parameter"],
+    "variable.parameter|identifier",
   ],
-  [["source.r entity.name.function", "source.r meta.function-call entity.name.function"], "identifier"],
   [["source.r keyword", "source.r keyword.other"], "keyword"],
   [["source.r keyword.operator"], "keyword.operator"],
   // meta.bracket wraps everything between brackets; deeper scopes win
@@ -269,6 +290,144 @@ const R_SCOPES: [scopes: string[], aceType: string][] = [
   [["source.r markup.quote", "source.r markup.underline.link"], "support.function"],
   [["source.r markdown.bold", "source.r markdown.italic"], "constant.numeric"],
 ];
+
+// VS Code's Python grammar (MagicPython) versus RStudio's Python tokenizer
+// (python_highlight_rules.js), which only knows keywords, builtins,
+// constants, and plain identifiers. Like for R, we also color definitions,
+// calls, parameters, and self/cls with the theme's colors for those.
+const PYTHON_SCOPES: [scopes: string[], aceType: string][] = [
+  // Names have no scope of their own
+  [["source.python"], "identifier"],
+  [["source.python meta.indexed-name", "source.python meta.member.access"], "identifier"],
+  [["source.python entity.name.function"], "entity.name.function|identifier.support.function"],
+  [["source.python entity.name.type"], "support.class|identifier"],
+  [["source.python meta.function-call.generic"], "identifier.support.function"],
+  [["source.python variable.parameter"], "variable.parameter|identifier"],
+  [["source.python variable.language.special", "source.python variable.parameter.function.language.special"], "variable.language|identifier"],
+  [["source.python storage.type.function", "source.python storage.type.class", "source.python storage.modifier.declaration", "source.python keyword.operator.logical"], "keyword"],
+  [["source.python support.type"], "support.function"],
+  [["source.python entity.name.function.decorator", "source.python punctuation.definition.decorator"], "constant.language"],
+  // RStudio colors f-strings and format strings as plain strings. Keep that
+  // for the f prefix, braces, format specs, and placeholders (%s, {x}), but
+  // let code inside f-string braces keep its colors, like JavaScript's ${...}
+  [
+    [
+      "source.python storage.type.string",
+      "source.python constant.character.format.placeholder",
+      "source.python storage.type.format",
+      "source.python meta.format",
+    ],
+    "string",
+  ],
+  [
+    [
+      "source.python punctuation.parenthesis",
+      "source.python punctuation.definition.parameters",
+      "source.python punctuation.definition.arguments",
+      "source.python punctuation.definition.list",
+      "source.python punctuation.definition.dict",
+    ],
+    "paren.keyword.operator",
+  ],
+];
+
+// VS Code's SQL grammar versus RStudio's SQL tokenizer (sql_highlight_rules.js)
+const SQL_SCOPES: [scopes: string[], aceType: string][] = [
+  [["source.sql"], "identifier"],
+  [["source.sql entity.name.function"], "identifier"],
+];
+
+// VS Code's JavaScript/TypeScript grammars versus Ace's JavaScript mode, which
+// RStudio uses. Like other VS Code themes, reset code inside template literals
+// (`${...}`), which would otherwise get the string color.
+const jsScopes = (root: string): [scopes: string[], aceType: string][] => [
+  [[root], "identifier"],
+  [
+    [
+      `${root} variable.other`,
+      `${root} meta.object-literal.key`,
+      `${root} meta.template.expression`,
+    ],
+    "identifier",
+  ],
+  [[`${root} meta.function-call entity.name.function`], "identifier.support.function"],
+  [[`${root} entity.name.type`], "support.class|identifier"],
+  [[`${root} punctuation.definition.template-expression`], "paren.quasi.start"],
+  [
+    [`${root} meta.brace`, `${root} punctuation.definition.block`, `${root} punctuation.definition.parameters`, `${root} punctuation.definition.binding-pattern`],
+    "paren.lparen",
+  ],
+  [[`${root} punctuation.accessor`, `${root} punctuation.terminator`, `${root} punctuation.separator`], "punctuation.operator"],
+  [[`${root} support.variable.property`, `${root} support.constant`], "support.constant"],
+];
+
+// VS Code's JSON grammar versus Ace's JSON mode, which colors keys as variables
+const JSON_SCOPES: [scopes: string[], aceType: string][] = [
+  [["source.json"], "text"],
+  [["source.json support.type.property-name", "source.json support.type.property-name punctuation"], "variable"],
+  [["source.json punctuation.definition.dictionary", "source.json punctuation.definition.array"], "paren.lparen"],
+  [["source.json constant.language"], "constant.language.boolean"],
+];
+
+// VS Code's YAML grammar versus RStudio's YAML mode. Used for .yaml files,
+// Quarto front matter, and `#|` chunk options
+const YAML_SCOPES: [scopes: string[], aceType: string][] = [
+  [["source.yaml"], "text"],
+  [["source.yaml string", "source.yaml punctuation.definition.string"], "string"],
+  [["source.yaml entity.name.tag"], "meta.tag"],
+  [["source.yaml punctuation.separator.map.value", "source.yaml punctuation.definition.block.sequence.item"], "keyword.operator"],
+  [["source.yaml constant.language"], "constant.language.boolean"],
+  [["source.yaml constant.numeric"], "constant.numeric"],
+  [["source.yaml comment", "source.yaml punctuation.definition.comment"], "comment"],
+];
+
+// Markdown, Quarto, and R Markdown embed code with a scope like
+// `meta.embedded.block.r` instead of the language's root scope (`source.r`),
+// so every language rule is repeated for those
+const EMBEDDED: Record<string, string[]> = {
+  "source.r": ["meta.embedded.block.r"],
+  "source.python": ["meta.embedded.block.python"],
+  "source.sql": ["meta.embedded.block.sql"],
+  "source.js": ["meta.embedded.block.javascript"],
+  "source.ts": ["meta.embedded.block.typescript"],
+  "source.tsx": ["meta.embedded.block.typescriptreact"],
+  "source.json": ["meta.embedded.block.json"],
+  "source.yaml": ["meta.embedded.block.yaml", "meta.embedded.block.frontmatter"],
+};
+
+function withEmbedded(selectors: string[]): string[] {
+  const result = [...selectors];
+  for (const selector of selectors) {
+    const [root, ...rest] = selector.split(" ");
+    for (const embedded of EMBEDDED[root] ?? []) result.push([embedded, ...rest].join(" "));
+  }
+  return result;
+}
+
+/**
+ * Explicit entries for the basic token kinds, inserted after the root entry.
+ * Needed when the root gets the identifier style: otherwise e.g. keywords in
+ * a theme that doesn't color keywords would inherit it.
+ */
+function withBasics(root: string, mapping: [string[], string][]): [string[], string][] {
+  const basics: [string[], string][] = [
+    [[`${root} keyword`], "keyword"],
+    [[`${root} keyword.operator`], "keyword.operator"],
+    [[`${root} storage`, `${root} storage.type`], "storage.type"],
+    [[`${root} support.function`], "support.function"],
+    [[`${root} support.constant`], "support.constant"],
+    [[`${root} support.type`], "support.type"],
+    [[`${root} support.class`], "support.class|identifier"],
+    [[`${root} entity.name.function`], "entity.name.function|identifier.support.function"],
+    [[`${root} variable.parameter`], "variable.parameter|identifier"],
+    [[`${root} variable.language`], "variable.language|identifier"],
+    [[`${root} constant.numeric`], "constant.numeric"],
+    [[`${root} constant.language`], "constant.language"],
+    [[`${root} string`, `${root} punctuation.definition.string`], "string"],
+    [[`${root} comment`, `${root} punctuation.definition.comment`], "comment"],
+  ];
+  return [mapping[0], ...basics, ...mapping.slice(1)];
+}
 
 const fontStyleOf = (s: TokenStyle) => s.fontStyle;
 
@@ -290,6 +449,68 @@ function pickAccent(sheet: Stylesheet, background: Rgba): Rgba | undefined {
 /** Text color (black or white-ish) that's readable on `background`. */
 function readableOn(background: Rgba, light = WHITE, dark = BLACK): Rgba {
   return contrast(background, light) >= contrast(background, dark) ? light : dark;
+}
+
+// Semantic token types (from language servers) and the Ace types whose colors
+// they get. Covers all standard types, so none falls back to TextMate scopes
+// like `variable.other.readwrite`, which generic rules could color oddly.
+const SEMANTIC: [selector: string, aceType: string][] = [
+  ["namespace", "identifier.support.class"],
+  ["class", "support.class|identifier"],
+  ["enum", "support.class|identifier"],
+  ["interface", "support.class|identifier"],
+  ["struct", "support.class|identifier"],
+  ["type", "support.type|support.class|identifier"],
+  ["typeParameter", "support.type|support.class|identifier"],
+  ["parameter", "variable.parameter|identifier"],
+  ["selfParameter", "variable.language|identifier"],
+  ["clsParameter", "variable.language|identifier"],
+  ["variable", "identifier"],
+  ["property", "identifier"],
+  ["event", "identifier"],
+  ["label", "identifier"],
+  ["enumMember", "constant.language"],
+  ["decorator", "constant.language"],
+  ["function", "identifier.support.function"],
+  ["method", "identifier.support.function"],
+  ["macro", "identifier.support.function"],
+  ["function.declaration", "entity.name.function|identifier.support.function"],
+  ["method.declaration", "entity.name.function|identifier.support.function"],
+  ["function.defaultLibrary", "support.function"],
+  ["class.defaultLibrary", "support.function"],
+  ["comment", "comment"],
+  ["string", "string"],
+  ["keyword", "keyword"],
+  ["number", "constant.numeric"],
+  ["regexp", "string.regexp"],
+  ["operator", "keyword.operator"],
+];
+
+function semanticTokenColors(sheet: Stylesheet, background: Rgba, foreground: Rgba) {
+  const result: ColorTheme["semanticTokenColors"] = {};
+  for (const [selector, type] of SEMANTIC) {
+    const style = sheet.chainStyle(type);
+    result[selector] = {
+      foreground: toHex(style.color ? flatten(style.color, background) : foreground),
+      fontStyle: style.fontStyle ?? "",
+    };
+  }
+  return result;
+}
+
+// RStudio's rainbow parentheses (themeStyles.css in RStudio's source), used
+// for every theme that doesn't define its own (all rsthemes do)
+const RSTUDIO_RAINBOW = ["#ed90a4", "#d3a263", "#99b657", "#33c192", "#00bdce", "#94a9ec", "#dc91db"].map((c) => parseColor(c)!);
+
+/**
+ * Make `color` readable as text on `background` (contrast >= `min`), moving
+ * it towards white or black as little as needed.
+ */
+function readable(color: Rgba, background: Rgba, min = 3): Rgba {
+  const target = isDark(background) ? WHITE : BLACK;
+  let result = color;
+  for (let t = 0.1; contrast(result, background) < min && t <= 1; t += 0.1) result = mix(color, target, t);
+  return result;
 }
 
 const ANSI_NAMES = ["Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White"];
@@ -336,17 +557,36 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
   // Every token type the theme styles, e.g. `.ace_support.ace_function`
   // becomes the TextMate scope `support.function`. Ace's names come from
   // TextMate, so this covers most languages without any mapping.
-  const generic = [...sheet.tokenTypes].filter((t) => !/^paren_color|^rainbow/.test(t)).sort((a, b) => a.split(".").length - b.split(".").length || a.localeCompare(b));
+  // Plus common types: Ace matches classes as a set, so a rule like
+  // `.ace_function` also styles `support.function`, which TextMate's prefix
+  // matching wouldn't. A bare `meta` would color whole regions in TextMate
+  // grammars (meta.function, ...), so it's left out.
+  const generic = [...new Set([...sheet.tokenTypes, ...COMMON_TYPES])]
+    .filter((t) => t !== "meta" && !/^paren_color|^rainbow/.test(t)).sort((a, b) => a.split(".").length - b.split(".").length || a.localeCompare(b));
   for (const type of generic) {
     const settings = settingsFor(sheet.tokenStyle(type), false);
     if (Object.keys(settings).length) tokenColors.push({ name: `.ace_${type.replaceAll(".", ".ace_")}`, scope: type, settings });
   }
-  for (const [scopes, type] of [...BRIDGES]) {
-    const settings = settingsFor(sheet.tokenStyle(type), false);
-    if (Object.keys(settings).length) tokenColors.push({ name: `Ace ${type}`, scope: scopes, settings });
-  }
-  for (const [scopes, type] of R_SCOPES) {
-    tokenColors.push({ name: `R: Ace ${type}`, scope: scopes, settings: settingsFor(sheet.tokenStyle(type), true) });
+  const languages: [string, [string[], string][]][] = [
+    ["R", R_SCOPES],
+    ["Python", withBasics("source.python", PYTHON_SCOPES)],
+    ["SQL", withBasics("source.sql", SQL_SCOPES)],
+    ["JavaScript", withBasics("source.js", jsScopes("source.js"))],
+    ["TypeScript", withBasics("source.ts", jsScopes("source.ts"))],
+    ["TSX", withBasics("source.tsx", jsScopes("source.tsx"))],
+    ["JSON", withBasics("source.json", JSON_SCOPES)],
+    ["YAML", YAML_SCOPES],
+    // Headings in Markdown and Quarto: the text inside has its own scope
+    // (entity.name.section), which generic `entity` rules would color
+    // ...and so would bold, italic, and code inside headings
+    // Markers like ** and > are part of the bold or quote token in RStudio,
+    // but get their own punctuation scope in VS Code
+    ["Markdown", [...BRIDGES.map(([scopes, type]): [string[], string] => [[...scopes, ...scopes.filter((x) => x.startsWith("markup")).map((x) => `${x} punctuation`)], type]), [["markup.heading", "markup.heading entity.name.section", "heading entity.name.section", "markup.heading markup.italic", "markup.heading markup.bold", "markup.heading markup.inline.raw", "markup.heading punctuation", "markup.heading markup.italic punctuation", "markup.heading markup.bold punctuation", "markup.heading markup.inline.raw punctuation"], "markup.heading"]]],
+  ];
+  for (const [language, mapping] of languages) {
+    for (const [scopes, type] of mapping) {
+      tokenColors.push({ name: `${language}: Ace ${type}`, scope: withEmbedded(scopes), settings: settingsFor(sheet.chainStyle(type), true) });
+    }
   }
 
   // ---- Editor -----------------------------------------------------------
@@ -363,6 +603,7 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
   const invisible = sheet.chromeColor(".ace_invisible", ["color"]);
   const findLine = sheet.chromeColor(".ace_marker-layer .ace_find_line", ["background-color", "background"]);
   const debugLine = sheet.chromeColor(".ace_marker-layer .ace_active_debug_line", ["background-color", "background"]);
+  const chunk = sheet.chromeColor(".ace_marker-layer .ace_foreign_line", ["background-color", "background"]);
 
   const selectionSolid = flatten(selection, background);
   // VS Code draws find matches and word highlights on top of the selection,
@@ -383,6 +624,10 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
     "editor.lineHighlightBackground": activeLine,
     "editor.lineHighlightBorder": activeLine ? withAlpha(activeLine, 0) : undefined,
     "editor.stackFrameHighlightBackground": debugLine,
+    // RStudio's chunk background. The Quarto extension uses this color for
+    // code cells when "quarto.cells.background.color" is "useTheme"; it
+    // should be translucent so selections show through
+    "notebook.selectedCellBackground": chunk ? withAlpha(flatten(chunk, background), 0.6) : undefined,
     "editorGutter.background": solid(gutterBackground) ?? background,
     "editorLineNumber.foreground": solid(gutterForeground) ?? mix(background, foreground, 0.45),
     "editorLineNumber.activeForeground": solid(findColor(gutterActive.get("color") ?? "")) ?? foreground,
@@ -394,12 +639,11 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
     "editorBracketMatch.background": findColor(bracket.get("background") ?? bracket.get("background-color") ?? "") ?? withAlpha(foreground, 0),
   });
 
-  // Bracket pair colorization is on by default in VS Code, but RStudio
-  // colors brackets like operators unless rainbow parentheses are enabled
-  const parenColor = solid(sheet.tokenStyle("paren.keyword.operator").color) ?? foreground;
+  // Bracket pair colorization (on by default) uses RStudio's rainbow
+  // parentheses: the theme's own if it defines them, else RStudio's
   for (let i = 1; i <= 6; i++) {
     const rainbow = sheet.chromeColor(`.ace_paren_color_${i - 1}`, ["color"]);
-    colors[`editorBracketHighlight.foreground${i}`] = solid(rainbow) ?? parenColor;
+    colors[`editorBracketHighlight.foreground${i}`] = solid(rainbow) ?? RSTUDIO_RAINBOW[i - 1];
   }
   colors["editorBracketHighlight.unexpectedBracket.foreground"] = solid(sheet.tokenStyle("invalid").color);
 
@@ -562,13 +806,190 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
   }
   const consoleError = sheet.chromeColor(".ace_console_error", ["color"]);
 
+  // ---- Status colors, source control, symbols, and other details ---------
+  // Taken from the theme's console (ANSI) colors, made readable on the
+  // background if needed. The normal variant keeps its hue; some themes
+  // (Solarized) use grays for the bright variants
+  const ansi = (name: string, fallback: string) =>
+    readable(colors[`terminal.ansi${name}`] ?? colors[`terminal.ansiBright${name}`] ?? parseColor(fallback)!, background);
+  const red = consoleError ? readable(flatten(consoleError, background), background) : ansi("Red", "#e05252");
+  const yellow = ansi("Yellow", "#d7a500");
+  const green = ansi("Green", "#3fa34d");
+  const blue = ansi("Blue", "#3b8eea");
+  const magenta = ansi("Magenta", "#b064c7");
+  const syntax = (type: string) => {
+    const color = sheet.chainStyle(type).color;
+    return color ? readable(flatten(color, background), background, 2) : muted;
+  };
+  const fn = syntax("identifier.support.function");
+  const keywordColor = syntax("keyword");
+  const stringColor = syntax("string");
+  const numberColor = syntax("constant.numeric");
+  const constantColor = syntax("constant.language");
+  const typeColor = syntax("support.class|support.type|keyword");
+  const variableColor = syntax("variable.parameter|identifier");
+  const operatorColor = syntax("keyword.operator");
+
+  Object.assign(colors, {
+    errorForeground: red,
+    "editorError.foreground": red,
+    "editorWarning.foreground": yellow,
+    "editorInfo.foreground": blue,
+    "list.errorForeground": red,
+    "list.warningForeground": yellow,
+    "problemsErrorIcon.foreground": red,
+    "problemsWarningIcon.foreground": yellow,
+    "problemsInfoIcon.foreground": blue,
+    "notificationsErrorIcon.foreground": red,
+    "notificationsWarningIcon.foreground": yellow,
+    "notificationsInfoIcon.foreground": blue,
+    "editorMarkerNavigationError.background": red,
+    "editorMarkerNavigationWarning.background": yellow,
+    "editorMarkerNavigationInfo.background": blue,
+    "debugConsole.errorForeground": red,
+    "debugConsole.warningForeground": yellow,
+    "debugConsole.infoForeground": blue,
+    "debugConsole.sourceForeground": muted,
+    "debugIcon.breakpointForeground": red,
+
+    "gitDecoration.addedResourceForeground": green,
+    "gitDecoration.untrackedResourceForeground": green,
+    "gitDecoration.modifiedResourceForeground": yellow,
+    "gitDecoration.deletedResourceForeground": red,
+    "gitDecoration.conflictingResourceForeground": magenta,
+    "gitDecoration.ignoredResourceForeground": mix(foreground, background, 0.5),
+    "editorGutter.addedBackground": green,
+    "editorGutter.modifiedBackground": blue,
+    "editorGutter.deletedBackground": red,
+    "minimapGutter.addedBackground": green,
+    "minimapGutter.modifiedBackground": blue,
+    "minimapGutter.deletedBackground": red,
+    "editorOverviewRuler.addedForeground": withAlpha(green, 0.6),
+    "editorOverviewRuler.modifiedForeground": withAlpha(blue, 0.6),
+    "editorOverviewRuler.deletedForeground": withAlpha(red, 0.6),
+    "editorOverviewRuler.errorForeground": withAlpha(red, 0.7),
+    "editorOverviewRuler.warningForeground": withAlpha(yellow, 0.7),
+    "editorOverviewRuler.border": withAlpha(border, 0),
+    "diffEditor.insertedTextBackground": withAlpha(green, 0.2),
+    "diffEditor.removedTextBackground": withAlpha(red, 0.2),
+    "diffEditor.insertedLineBackground": withAlpha(green, 0.1),
+    "diffEditor.removedLineBackground": withAlpha(red, 0.1),
+    "scmGraph.foreground1": blue,
+    "scmGraph.foreground2": magenta,
+    "scmGraph.foreground3": green,
+    "scmGraph.foreground4": yellow,
+    "scmGraph.foreground5": red,
+
+    // Icons in the outline, breadcrumbs, and autocomplete, in the colors of
+    // what they stand for
+    "symbolIcon.functionForeground": fn,
+    "symbolIcon.methodForeground": fn,
+    "symbolIcon.constructorForeground": fn,
+    "symbolIcon.eventForeground": fn,
+    "symbolIcon.variableForeground": variableColor,
+    "symbolIcon.fieldForeground": variableColor,
+    "symbolIcon.propertyForeground": variableColor,
+    "symbolIcon.keyForeground": variableColor,
+    "symbolIcon.classForeground": typeColor,
+    "symbolIcon.interfaceForeground": typeColor,
+    "symbolIcon.structForeground": typeColor,
+    "symbolIcon.enumeratorForeground": typeColor,
+    "symbolIcon.typeParameterForeground": typeColor,
+    "symbolIcon.moduleForeground": typeColor,
+    "symbolIcon.namespaceForeground": typeColor,
+    "symbolIcon.packageForeground": typeColor,
+    "symbolIcon.keywordForeground": keywordColor,
+    "symbolIcon.operatorForeground": operatorColor,
+    "symbolIcon.stringForeground": stringColor,
+    "symbolIcon.textForeground": stringColor,
+    "symbolIcon.numberForeground": numberColor,
+    "symbolIcon.unitForeground": numberColor,
+    "symbolIcon.booleanForeground": constantColor,
+    "symbolIcon.constantForeground": constantColor,
+    "symbolIcon.nullForeground": constantColor,
+    "symbolIcon.enumeratorMemberForeground": constantColor,
+    "symbolIcon.arrayForeground": muted,
+    "symbolIcon.objectForeground": muted,
+    "symbolIcon.colorForeground": muted,
+    "symbolIcon.fileForeground": muted,
+    "symbolIcon.folderForeground": muted,
+    "symbolIcon.referenceForeground": muted,
+    "symbolIcon.snippetForeground": muted,
+
+    // Values in the debugger's Variables and Watch views
+    "debugTokenExpression.name": variableColor,
+    "debugTokenExpression.value": foreground,
+    "debugTokenExpression.string": stringColor,
+    "debugTokenExpression.number": numberColor,
+    "debugTokenExpression.boolean": constantColor,
+    "debugTokenExpression.error": red,
+    "debugToolBar.background": popup,
+    "editor.focusedStackFrameHighlightBackground": debugLine ? withAlpha(flatten(debugLine, background), 0.6) : withAlpha(yellow, 0.2),
+
+    // Inline hints, e.g. parameter names
+    "editorInlayHint.foreground": mix(foreground, background, 0.45),
+    "editorInlayHint.background": withAlpha(foreground, 0.07),
+    "editorInlayHint.parameterForeground": mix(foreground, background, 0.45),
+    "editorInlayHint.parameterBackground": withAlpha(foreground, 0.07),
+    "editorInlayHint.typeForeground": mix(foreground, background, 0.45),
+    "editorInlayHint.typeBackground": withAlpha(foreground, 0.07),
+
+    // Rendered Markdown: hovers, help, release notes, notebooks
+    "textCodeBlock.background": surface(dark ? 0.06 : 0.04),
+    "textPreformat.foreground": fn,
+    "textPreformat.background": surface(dark ? 0.08 : 0.05),
+    "textBlockQuote.background": surface(0.04),
+    "textBlockQuote.border": border,
+    "textSeparator.foreground": border,
+
+    // Remaining details
+    "editor.foldBackground": withAlpha(selectionSolid, 0.25),
+    "editor.wordHighlightStrongBackground": withAlpha(selectionSolid, 0.45),
+    "editor.linkedEditingBackground": withAlpha(selectionSolid, 0.35),
+    "editorIndentGuide.background": surface(0.1),
+    "editorIndentGuide.activeBackground": surface(0.25),
+    "tree.indentGuidesStroke": surface(0.25),
+    "minimap.background": background,
+    "minimapSlider.background": scrollbar ? withAlpha(scrollbar, 0.35) : withAlpha(foreground, 0.1),
+    "minimapSlider.hoverBackground": scrollbar ? withAlpha(scrollbar, 0.5) : withAlpha(foreground, 0.15),
+    "minimapSlider.activeBackground": scrollbar ? withAlpha(scrollbar, 0.65) : withAlpha(foreground, 0.2),
+    "list.hoverForeground": foreground,
+    "list.inactiveSelectionForeground": foreground,
+    "list.focusForeground": foreground,
+    "pickerGroup.foreground": accent,
+    "pickerGroup.border": border,
+    "keybindingLabel.foreground": foreground,
+    "keybindingLabel.background": withAlpha(foreground, 0.08),
+    "keybindingLabel.border": border,
+    "keybindingLabel.bottomBorder": border,
+    "settings.headerForeground": foreground,
+    "settings.modifiedItemIndicator": accent,
+    "breadcrumbPicker.background": popup,
+    "dropdown.listBackground": popup,
+    "notificationCenterHeader.background": tabArea,
+    "notificationCenterHeader.foreground": foreground,
+    "panelInput.border": border,
+    "statusBarItem.hoverBackground": withAlpha(foreground, 0.1),
+    "statusBarItem.activeBackground": withAlpha(foreground, 0.16),
+    "statusBarItem.prominentBackground": withAlpha(foreground, 0.12),
+    "statusBar.focusBorder": accent,
+    "statusBarItem.focusBorder": accent,
+    "terminal.tab.activeBorder": accent,
+    "welcomePage.progress.foreground": accent,
+    "button.border": withAlpha(border, 0),
+    // Positron's tab strip and activity bar
+    "editorGroupHeader.connectedTabsBackground": tabArea,
+    "modernActivityBarItem.activeForeground": foreground,
+    "modernActivityBarItem.hoverForeground": foreground,
+  });
+
   // ---- Positron ---------------------------------------------------------
   // Most Positron colors derive from the VS Code ones above; these have fixed
   // defaults that would clash with the theme
   Object.assign(colors, {
     "positronConsole.background": background,
     "positronConsole.foreground": foreground,
-    "positronConsole.errorForeground": solid(consoleError),
+    "positronConsole.errorForeground": red,
     "positronConsole.traceBackground": surface(dark ? 0.05 : 0.04),
     "positronToolTip.background": popup,
     "positronToolTip.border": border,
@@ -603,6 +1024,8 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
       type: dark ? "dark" : "light",
       colors: hexColors,
       tokenColors,
+      semanticHighlighting: true,
+      semanticTokenColors: semanticTokenColors(sheet, background, foreground),
     },
   };
 }
@@ -615,6 +1038,6 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
 export function aceTokenForeground(css: string, type: string): string {
   const { theme } = convertRsTheme(css);
   const background = parseColor(theme.colors["editor.background"])!;
-  const color = new Stylesheet(css).tokenStyle(type).color;
+  const color = new Stylesheet(css).chainStyle(type).color;
   return color ? toHex(flatten(color, background)) : theme.colors["editor.foreground"];
 }

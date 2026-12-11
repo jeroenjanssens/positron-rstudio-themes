@@ -3,7 +3,12 @@
 
 export interface SampleToken {
   text: string;
-  /** Ace token type, e.g. "paren.keyword.operator" */
+  /**
+   * Ace token type, e.g. "paren.keyword.operator". Function calls use the
+   * types of RStudio's "Highlight R function calls" mode. A chain such as
+   * "variable.parameter|identifier" means the first type the theme colors;
+   * RStudio itself shows the last one.
+   */
   ace: string;
   /** TextMate scopes, outermost first (without the root "source.r") */
   scopes: string[];
@@ -21,12 +26,12 @@ const KINDS = {
   kf: { ace: "keyword", scopes: ["meta.function.definition", "keyword.other"] },
   kb: { ace: "keyword", scopes: ["keyword.other"] },
   id: { ace: "identifier", scopes: ["variable.object"] },
-  fn: { ace: "identifier", scopes: ["meta.function-call", "entity.name.function"] },
-  ns: { ace: "identifier", scopes: ["entity.name.namespace.r"] },
-  arg: { ace: "identifier", scopes: ["meta.bracket", "variable.parameter"] },
-  par: { ace: "identifier", scopes: ["meta.function.definition", "variable.parameter"] },
+  fn: { ace: "identifier.support.function", scopes: ["meta.function-call", "entity.name.function"] },
+  ns: { ace: "identifier.support.class", scopes: ["entity.name.namespace.r"] },
+  arg: { ace: "variable.parameter|identifier", scopes: ["meta.bracket", "variable.parameter"] },
+  par: { ace: "variable.parameter|identifier", scopes: ["meta.function.definition", "variable.parameter"] },
   op: { ace: "keyword.operator", scopes: ["keyword.operator"] },
-  com: { ace: "punctuation", scopes: ["keyword.operator"] },
+  com: { ace: "punctuation.keyword.operator", scopes: ["keyword.operator"] },
   p: { ace: "paren.keyword.operator", scopes: ["meta.bracket"] },
   s: { ace: "string", scopes: ["string.quoted.double"] },
   n: { ace: "constant.numeric", scopes: ["constant.numeric"] },

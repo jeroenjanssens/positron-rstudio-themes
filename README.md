@@ -6,6 +6,15 @@ This extension includes all 34 editor themes that ship with RStudio and the 119 
 
 Try the themes and the converter online at **https://positron-rstudio-themes.jeroenjanssens.com**.
 
+## Features
+
+- **Every RStudio theme**: all 34 themes that come with RStudio and all 119 from rsthemes, in Positron's theme picker.
+- **Your colors, everywhere**: the theme's own colors, in the editor and also in the console, sidebar, tabs, and the rest of Positron.
+- **One command to switch**: *Use My RStudio Theme* reads your RStudio settings and switches Positron to the same theme.
+- **More than RStudio can show**: function calls, parameters, rainbow parentheses, and code inside strings like `f"{x}"` and `` `${x}` ``, all in the theme's colors.
+- **R, Python, Quarto, and more**: carefully matched for R, Python, SQL, JavaScript, JSON, and YAML, including code chunks in Quarto and R Markdown.
+- **Bring your own theme**: convert any `.rstheme` file, from your computer or a URL.
+
 ## Usage
 
 Open the Command Palette (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) and run:
@@ -22,15 +31,22 @@ Each converted theme becomes a small extension of its own, called "<theme name> 
 
 ## How the conversion works
 
-An `.rstheme` file is CSS for the Ace editor that RStudio uses, plus some rules for RStudio's own UI. The converter:
+An `.rstheme` file is CSS for the Ace editor that RStudio uses, plus some rules for RStudio's own UI. The converter keeps RStudio's colors and uses VS Code's richer syntax highlighting to show more of them:
 
-- **Resolves syntax colors the way RStudio does.** It runs a small CSS cascade over the Ace rules for the token types RStudio's R tokenizer produces. For example, brackets are `paren.keyword.operator`, so `.ace_keyword.ace_operator` beats `.ace_paren`. The results are mapped to the scopes of Positron's R grammar. Function calls and arguments stay uncolored, as in RStudio's default. `library()`, `return()`, and `function` are colored as keywords. Roxygen tags and parameters are colored like in RStudio. A test tokenizes sample code with Positron's real R grammar and checks every included theme against RStudio's colors.
-- **Maps other languages generically.** Ace's token names come from TextMate, so `.ace_support.ace_function` becomes the scope `support.function`, and so on. A few extra mappings cover Markdown and Quarto.
+- **Resolves colors the way RStudio does.** It runs a small CSS cascade over the theme's Ace rules for each token type, e.g. brackets are `paren.keyword.operator` in RStudio, so `.ace_keyword.ace_operator` beats `.ace_paren`.
+- **Highlights more than RStudio can, with the theme's own colors.** R function calls and `pkg::` are colored like in RStudio's "Highlight R function calls" mode, and commas like operators. Function definitions, calls, parameters, and `self`/`this` in R, Python, JavaScript, and TypeScript get the theme's colors for those (e.g. `.ace_variable.ace_parameter`). If a theme has no color for something, it looks like in RStudio.
+- **Turns on semantic highlighting.** Every standard semantic token type (functions, parameters, namespaces, classes, ...) is mapped to the theme's colors, so language servers can add information without introducing foreign colors.
+- **Colors bracket pairs** with RStudio's rainbow parentheses: the theme's own (all rsthemes define them), or else RStudio's standard rainbow palette.
+- **Handles embedded code like VS Code's own themes.** Code inside JavaScript template literals (`${...}`) and Python f-strings (`{...}`) keeps its colors; the rest of the string, including placeholders like `%s` and format specs like `:.2f`, stays string-colored. JSON keys get RStudio's key color.
+- **Highlights Quarto and R Markdown like RStudio.** Code in chunks gets the same colors as in `.R` and `.py` files (Positron marks chunk contents as `meta.embedded.block.r` rather than `source.r`, so every language rule covers both). Headings, bold, italic, inline code, links, lists, and quotes follow RStudio's R Markdown mode, and YAML front matter and `#|` chunk options follow its YAML mode. RStudio's chunk background becomes the Quarto extension's cell background; the extension offers once to turn that on (`"quarto.cells.background.color": "useTheme"`).
+- **Maps other languages generically.** Ace's token names come from TextMate, so `.ace_support.ace_function` becomes the scope `support.function`, and so on. This covers C++, HTML, CSS, YAML, and others reasonably well. A few extra mappings cover Markdown and Quarto.
 - **Derives the rest of the UI** from the editor colors, as RStudio does. For rsthemes, which style the whole IDE, it uses their pane, toolbar, tab, border, popup, and scrollbar colors. It also sets Positron-specific colors (console, data grid, tooltips, dialogs) that would otherwise clash.
 - **Keeps the console colors**: RStudio's 16 ANSI colors (`.xtermColor0`-`15`) become the terminal and console colors.
-- **Matches RStudio's brackets**: bracket pair colorization uses the bracket color, unless the theme defines rainbow parentheses.
+- **Fills in the rest of the workbench from the theme's palette**, so nothing falls back to VS Code's stock colors: errors, warnings, git and diff colors come from the console's red, yellow, green, and blue (adjusted to be readable on the editor background); icons in the outline and autocomplete get the syntax colors of what they stand for (functions, variables, strings, ...); and inlay hints, code blocks in hovers and help, the minimap, the debugger, and Positron's tab strip and activity bar are covered too. Each theme sets about 320 workbench colors.
 
-Known differences: Positron colors commas like operators, and RStudio's chunk background and indent-guide styles have no equivalent in Positron.
+Tests tokenize sample R, Python, SQL, JavaScript, JSON, and Quarto with the grammars Positron uses and check every token's color for every included theme.
+
+Known differences: Positron's R grammar scopes commas like other operators, so a theme that styles punctuation separately (iPlastic) can't be followed. In SQL, VS Code's grammar leaves parentheses unscoped, treats words like `name` as keywords, and gives `NULL` the same scope as `ON`. In JavaScript, `from` is a keyword in VS Code's grammar. RStudio's chunk background and indent-guide styles have no equivalent in Positron.
 
 ## Development
 

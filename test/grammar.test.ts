@@ -72,7 +72,9 @@ describe.skipIf(!tokenized)("Positron's R grammar", () => {
   it("produces the scopes the sample assumes", () => {
     for (const line of tokenized!) {
       for (const token of line) {
-        if (!token.text.trim()) continue;
+        // Positron scopes commas like any operator, so a theme that styles
+        // punctuation separately (iPlastic) can't be followed
+        if (!token.text.trim() || token.text === ",") continue;
         // The sample's scopes are a simplified version of the real ones:
         // each one must appear in the real scope stack, in order
         const real = token.grammarScopes;
@@ -86,14 +88,15 @@ describe.skipIf(!tokenized)("Positron's R grammar", () => {
   });
 
   const themes = catalog as { label: string; file: string }[];
-  it.each(themes.map((t) => [t.label, t.file]))("%s colors R like RStudio", async (_, file) => {
+  it.each(themes.map((t) => [t.label, t.file]))("%s colors R with the theme's colors", async (_, file) => {
     const css = await readFile(join(import.meta.dirname, "..", "vendor", file), "utf8");
     const theme: ColorTheme = convertRsTheme(css).theme;
     const mismatches: string[] = [];
     for (const line of tokenized!) {
       for (const token of line) {
-        // Positron scopes commas as operators, RStudio as plain text
-        if (!token.text.trim() || token.ace === "punctuation") continue;
+        // Positron scopes commas like any operator, so a theme that styles
+        // punctuation separately (iPlastic) can't be followed
+        if (!token.text.trim() || token.text === ",") continue;
         const expected = aceStyle(css, token.ace);
         const actual = resolveStyle(theme, token.grammarScopes).foreground;
         if (expected !== actual) mismatches.push(`${JSON.stringify(token.text)} (${token.ace}): expected ${expected}, got ${actual}`);

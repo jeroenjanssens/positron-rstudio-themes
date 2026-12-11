@@ -11,6 +11,7 @@ const catalog = catalogJson as CatalogEntry[];
 const WEBSITE = "https://positron-rstudio-themes.jeroenjanssens.com";
 const PENDING_KEY = "pendingTheme";
 const WELCOMED_KEY = "welcomed";
+const QUARTO_ASKED_KEY = "quartoCellBackgroundAsked";
 
 let context: vscode.ExtensionContext;
 
@@ -74,9 +75,33 @@ async function applyTheme(label: string, dark?: boolean) {
   await config.update("colorTheme", label, target);
 }
 
+/** Apply a theme the user picked (not a preview). */
+async function chooseTheme(label: string, dark?: boolean) {
+  await applyTheme(label, dark);
+  void offerQuartoCellBackground();
+}
+
+/**
+ * RStudio shades code chunks; the Quarto extension can do the same with the
+ * theme's color (notebook.selectedCellBackground), but only if asked to.
+ * Offer that once.
+ */
+async function offerQuartoCellBackground() {
+  if (context.globalState.get(QUARTO_ASKED_KEY) || !vscode.extensions.getExtension("quarto.quarto")) return;
+  const quarto = vscode.workspace.getConfiguration("quarto.cells.background");
+  if (quarto.inspect("color")?.globalValue !== undefined) return;
+  await context.globalState.update(QUARTO_ASKED_KEY, true);
+  const choice = await vscode.window.showInformationMessage(
+    "Shade Quarto and R Markdown code chunks with the theme's chunk color, like RStudio does?",
+    "Use Theme's Chunk Color",
+    "No",
+  );
+  if (choice === "Use Theme's Chunk Color") await quarto.update("color", "useTheme", vscode.ConfigurationTarget.Global);
+}
+
 /** Apply a theme from a freshly installed extension, reloading if needed. */
 async function applyInstalledTheme(label: string, dark: boolean) {
-  if (await waitForTheme(label)) return applyTheme(label, dark);
+  if (await waitForTheme(label)) return chooseTheme(label, dark);
   await context.globalState.update(PENDING_KEY, { label, dark });
   const reload = await vscode.window.showInformationMessage(
     `Reload the window to start using “${label}”.`,
@@ -89,7 +114,7 @@ async function applyPendingTheme() {
   const pending = context.globalState.get<{ label: string; dark: boolean }>(PENDING_KEY);
   if (!pending) return;
   await context.globalState.update(PENDING_KEY, undefined);
-  if (await waitForTheme(pending.label, 3000)) await applyTheme(pending.label, pending.dark);
+  if (await waitForTheme(pending.label, 3000)) await chooseTheme(pending.label, pending.dark);
 }
 
 // ---- Using the RStudio theme -------------------------------------------
@@ -131,7 +156,7 @@ async function useRStudioTheme() {
   }
   const bundled = bundledByRsName(rsName);
   if (bundled) {
-    await applyTheme(bundled.label, bundled.dark);
+    await chooseTheme(bundled.label, bundled.dark);
     void vscode.window.showInformationMessage(`Now using “${bundled.label}”, your RStudio theme.`);
     return;
   }
@@ -197,7 +222,7 @@ async function selectTheme() {
     accepted = true;
     clearTimeout(previewTimer);
     pick.hide();
-    await applyTheme(entry.label, entry.dark);
+    await chooseTheme(entry.label, entry.dark);
   });
   pick.onDidHide(async () => {
     clearTimeout(previewTimer);
@@ -369,7 +394,7 @@ async function convertAndInstall(sources: Source[]) {
       ? `“${theme.label}” is already included in RStudio Themes for Positron.`
       : `Converted “${theme.label}”. It's now in the color theme picker.`;
     const choice = await vscode.window.showInformationMessage(message, "Use Theme");
-    if (choice) await (bundled.length ? applyTheme(theme.label, theme.dark) : applyInstalledTheme(theme.label, theme.dark));
+    if (choice) await (bundled.length ? chooseTheme(theme.label, theme.dark) : applyInstalledTheme(theme.label, theme.dark));
     return;
   }
   const choice = await vscode.window.showInformationMessage(
