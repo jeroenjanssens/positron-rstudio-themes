@@ -2,13 +2,13 @@
 
 Switching from RStudio to [Positron](https://positron.posit.co)? Bring your theme along.
 
-This extension includes all 34 editor themes that ship with RStudio and the 119 themes from [rsthemes](https://www.garrickadenbuie.com/project/rsthemes/) (including the base16 collection). It also converts any other RStudio theme (`.rstheme` file), such as the ones you added to RStudio yourself.
+This extension includes all 34 editor themes that ship with RStudio, the 119 themes from [rsthemes](https://www.garrickadenbuie.com/project/rsthemes/) (including the base16 collection), and 21 popular community themes: [rscodeio](https://github.com/anthonynorth/rscodeio), [Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme), [rscentheme](https://github.com/florale/rscentheme), and [Ben Harrap's themes](https://github.com/benharrap/rsthemes). It also converts any other RStudio theme (`.rstheme` file), such as the ones you added to RStudio yourself.
 
 Try the themes and the converter online at **https://positron-rstudio-themes.jeroenjanssens.com**.
 
 ## Features
 
-- **Every RStudio theme**: all 34 themes that come with RStudio and all 119 from rsthemes, in Positron's theme picker.
+- **Every RStudio theme**: all 34 themes that come with RStudio, all 119 from rsthemes, and 21 popular community themes, in Positron's theme picker.
 - **Your colors, everywhere**: the theme's own colors, in the editor and also in the console, sidebar, tabs, and the rest of Positron.
 - **One command to switch**: *Use My RStudio Theme* reads your RStudio settings and switches Positron to the same theme.
 - **More than RStudio can show**: function calls, parameters, rainbow parentheses, and code inside strings like `f"{x}"` and `` `${x}` ``, all in the theme's colors.
@@ -25,7 +25,7 @@ Open the Command Palette (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P
 
 You can also right-click a `.rstheme` file in the Explorer and choose **Convert to Positron Theme**.
 
-The included themes are named after where they come from: **RStudio Cobalt**, **rsthemes One Dark**, **rsthemes base16 Ocean**, and so on. Type "RStudio" or "rsthemes" in Positron's color theme picker (**Preferences: Color Theme**) to filter them.
+The included themes are named after where they come from: **RStudio Cobalt**, **rsthemes One Dark**, **rsthemes base16 Ocean**, **rscodeio**, **rscentheme Rose of No Mans Land**, and so on. Type "RStudio", "rsthemes", "rscentheme", or "benharrap" in Positron's color theme picker (**Preferences: Color Theme**) to filter them.
 
 Each converted theme becomes a small extension of its own, called "<theme name> (RStudio theme)". It appears in the color theme picker like any other theme. To remove one, uninstall it from the Extensions view.
 
@@ -63,6 +63,6 @@ The converter (`src/core/`) has no dependencies on Node or VS Code. The extensio
 
 ## Credits
 
-The themes come from [RStudio](https://github.com/rstudio/rstudio) and from [rsthemes](https://github.com/gadenbuie/rsthemes) by Garrick Aden-Buie, which in turn credits many palette authors. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The themes come from [RStudio](https://github.com/rstudio/rstudio); from [rsthemes](https://github.com/gadenbuie/rsthemes) by Garrick Aden-Buie, which in turn credits many palette authors; and from [rscodeio](https://github.com/anthonynorth/rscodeio) by Anthony North, [Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme) by Patrick Shox, [rscentheme](https://github.com/florale/rscentheme), and [Ben Harrap](https://github.com/benharrap/rsthemes). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 RStudio and Positron are trademarks of Posit Software, PBC.

@@ -119,6 +119,32 @@ function parseDeclarations(body: string): Map<string, Declaration> {
   return declarations;
 }
 
+/**
+ * Replace `var(--name, fallback)` in declaration values with the custom
+ * property's value. Custom properties are treated as global (the last
+ * definition wins), which is how themes use them in practice: defined once in
+ * `:root` or `.ace_editor`.
+ */
+function resolveVariables(rules: Rule[]): void {
+  const variables = new Map<string, string>();
+  for (const rule of rules) {
+    for (const [property, d] of rule.declarations) if (property.startsWith("--")) variables.set(property, d.value);
+  }
+  if (!variables.size) return;
+  const resolve = (value: string, depth = 0): string => {
+    if (depth > 10 || !value.includes("var(")) return value;
+    return resolve(
+      value.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g, (_, name: string, fallback?: string) => variables.get(name.toLowerCase()) ?? fallback?.trim() ?? ""),
+      depth + 1,
+    );
+  };
+  for (const rule of rules) {
+    for (const [property, d] of rule.declarations) {
+      if (d.value.includes("var(")) rule.declarations.set(property, { ...d, value: resolve(d.value) });
+    }
+  }
+}
+
 export function parseCss(input: string): Rule[] {
   const rules: Rule[] = [];
   const parse = (css: string) => {
@@ -147,6 +173,7 @@ export function parseCss(input: string): Rule[] {
     }
   };
   parse(stripComments(input));
+  resolveVariables(rules);
   return rules;
 }
 

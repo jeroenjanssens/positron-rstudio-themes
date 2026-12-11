@@ -1,6 +1,7 @@
-// Themes bundled with the extension: RStudio's built-in themes and rsthemes.
+// Themes bundled with the extension: RStudio's built-in themes, rsthemes, and
+// a few freely licensed community themes.
 
-export type ThemeSource = "rstudio" | "rsthemes" | "rsthemes-base16";
+export type ThemeSource = "rstudio" | "rsthemes" | "rsthemes-base16" | "community";
 
 export interface CatalogEntry {
   /** Label in Positron's color theme picker */
@@ -8,6 +9,8 @@ export interface CatalogEntry {
   /** rs-theme-name, as stored in RStudio's `editor_theme` preference */
   rsName: string;
   source: ThemeSource;
+  /** For community themes: the collection, e.g. "rscodeio" */
+  pack?: string;
   dark: boolean;
   /** Path of the .rstheme file, relative to vendor/ */
   file: string;

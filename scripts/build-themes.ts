@@ -8,10 +8,29 @@ import { bundledLabel, type CatalogEntry, type ThemeSource } from "../src/core/c
 import { convertRsTheme } from "../src/core/convert.ts";
 import { slugify } from "../src/core/vsix.ts";
 
-const SOURCES: { dir: string; source: ThemeSource }[] = [
+interface Source {
+  dir: string;
+  source: ThemeSource;
+  pack?: string;
+  /** Label in Positron's theme picker, from the rs-theme-name */
+  label?: (rsName: string) => string;
+}
+
+// Community themes get their collection's name as a prefix, like "RStudio" and
+// "rsthemes", so they're easy to find and don't clash with other themes
+const SOURCES: Source[] = [
   { dir: "vendor/rstudio", source: "rstudio" },
   { dir: "vendor/rsthemes", source: "rsthemes" },
   { dir: "vendor/rsthemes/base16", source: "rsthemes-base16" },
+  {
+    dir: "vendor/community/rscodeio",
+    source: "community",
+    pack: "rscodeio",
+    label: (n) => (n === "rscodeio" ? n : `rscodeio ${n.replace(/\s*\(rscodeio\)$/, "")}`),
+  },
+  { dir: "vendor/community/mojave-dark", source: "community", pack: "Mojave Dark", label: (n) => n },
+  { dir: "vendor/community/rscentheme", source: "community", pack: "rscentheme", label: (n) => `rscentheme ${n.replace(/\s*rscentheme$/, "")}` },
+  { dir: "vendor/community/benharrap", source: "community", pack: "benharrap", label: (n) => `benharrap ${n}` },
 ];
 
 await rm("themes", { recursive: true, force: true });
@@ -19,19 +38,20 @@ await mkdir("themes");
 
 const catalog: CatalogEntry[] = [];
 const labels = new Set<string>();
-for (const { dir, source } of SOURCES) {
+for (const { dir, source, pack, label: labelFor } of SOURCES) {
   const files = (await readdir(dir)).filter((f) => f.endsWith(".rstheme")).sort();
   for (const file of files) {
     const css = await readFile(join(dir, file), "utf8");
     const rsName = convertRsTheme(css).name;
-    const label = bundledLabel(rsName, source);
+    const label = labelFor ? labelFor(rsName) : bundledLabel(rsName, source);
     if (labels.has(label)) throw new Error(`Duplicate theme label: ${label}`);
     labels.add(label);
     const result = convertRsTheme(css, { name: label });
     if (result.warnings.length) console.warn(`${file}: ${result.warnings.join(" ")}`);
-    const path = `themes/${source}-${slugify(rsName)}.json`;
-    await writeFile(path, JSON.stringify(result.theme, null, 2) + "\n");
-    catalog.push({ label, rsName, source, dark: result.isDark, file: relative("vendor", join(dir, file)), path });
+    // Community labels already start with their collection's name
+    const path = `themes/${source}-${slugify(source === "community" ? label : rsName)}.json`;
+    await writeFile(path, JSON.stringify(result.theme));
+    catalog.push({ label, rsName, source, ...(pack && { pack }), dark: result.isDark, file: relative("vendor", join(dir, file)), path });
   }
 }
 

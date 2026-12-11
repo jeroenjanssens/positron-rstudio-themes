@@ -58,6 +58,38 @@ export interface ConversionResult {
 export interface ConvertOptions {
   /** Theme name; defaults to rs-theme-name, then to "Converted RStudio Theme" */
   name?: string;
+  /** Merge token color rules with the same style (default true; off for tests) */
+  mergeRules?: boolean;
+}
+
+/**
+ * Make a theme's token colors smaller without changing how any token looks:
+ * selectors that appear more than once are combined (later fields win, as in
+ * VS Code), and rules with the same style become one rule. Rule names are
+ * dropped.
+ */
+export function mergeTokenColors(rules: TokenColor[]): TokenColor[] {
+  const defaults = rules.filter((r) => r.scope === undefined);
+  // Selector -> combined settings, in order of last appearance
+  const bySelector = new Map<string, TokenColor["settings"]>();
+  for (const rule of rules) {
+    if (rule.scope === undefined) continue;
+    for (const raw of Array.isArray(rule.scope) ? rule.scope : rule.scope.split(",")) {
+      const selector = raw.trim().replace(/\s+/g, " ");
+      if (!selector) continue;
+      const settings = { ...bySelector.get(selector), ...rule.settings };
+      bySelector.delete(selector);
+      bySelector.set(selector, settings);
+    }
+  }
+  const byStyle = new Map<string, { settings: TokenColor["settings"]; scope: string[] }>();
+  for (const [selector, settings] of bySelector) {
+    const key = JSON.stringify([settings.foreground, settings.background, settings.fontStyle]);
+    const group = byStyle.get(key) ?? { settings, scope: [] };
+    group.scope.push(selector);
+    byStyle.set(key, group);
+  }
+  return [...defaults.map((d) => ({ settings: d.settings })), ...[...byStyle.values()].map((g) => ({ scope: g.scope, settings: g.settings }))];
 }
 
 interface TokenStyle {
@@ -122,10 +154,32 @@ function compoundText(c: Compound): string {
 }
 
 /** The Ace token classes a rule applies to, or undefined if it's not a token rule. */
-function tokenClasses(selector: ParsedSelector): string[] | undefined {
+interface TokenMatch {
+  /** The token must have all of these classes... */
+  classes: string[];
+  /** ...and none of these groups, from :not(), e.g. `:not(.ace_operator)` */
+  excluded: string[][];
+}
+
+/** Parse `:not(.a, .b.c)` into [["a"], ["b", "c"]], or undefined if it's anything else. */
+function parseNot(pseudo: string): string[][] | undefined {
+  const m = /^:not\((.*)\)$/.exec(pseudo);
+  if (!m) return undefined;
+  const groups = m[1].split(",").map((g) => g.trim());
+  if (!groups.every((g) => /^(\.[\w-]+)+$/.test(g))) return undefined;
+  return groups.map((g) => g.slice(1).split("."));
+}
+
+function tokenClasses(selector: ParsedSelector): TokenMatch | undefined {
   const compounds = selector.compounds.map(stripContext).filter((c) => !isEmptyCompound(c));
   const last = compounds.at(-1);
-  if (!last || last.ids.length || last.other.length || !last.classes.length) return undefined;
+  if (!last || last.ids.length || !last.classes.length) return undefined;
+  const excluded: string[][] = [];
+  for (const pseudo of last.other) {
+    const groups = parseNot(pseudo);
+    if (!groups) return undefined;
+    excluded.push(...groups);
+  }
   if (last.tag && last.tag !== "span") return undefined;
   if (!last.classes.every((c) => c.startsWith("ace_") && !NON_TOKEN.has(c))) return undefined;
   // Everything before the token must be editor context, e.g. `.ace_editor .ace_keyword`
@@ -133,7 +187,7 @@ function tokenClasses(selector: ParsedSelector): string[] | undefined {
     if (c.ids.length || c.other.length || c.tag) return undefined;
     if (!c.classes.every((x) => LAYOUT_CONTEXT.has(x))) return undefined;
   }
-  return last.classes;
+  return { classes: last.classes, excluded };
 }
 
 function compareRules(a: { important: boolean; rule: IndexedRule }, b: { important: boolean; rule: IndexedRule }) {
@@ -145,7 +199,7 @@ function compareRules(a: { important: boolean; rule: IndexedRule }, b: { importa
 }
 
 class Stylesheet {
-  readonly tokenRules: { classes: string[]; rule: IndexedRule }[] = [];
+  readonly tokenRules: { classes: string[]; excluded: string[][]; rule: IndexedRule }[] = [];
   readonly chrome = new Map<string, IndexedRule[]>();
   readonly tokenTypes = new Set<string>();
 
@@ -155,10 +209,10 @@ class Stylesheet {
         const selector = parseSelector(text);
         if (!selector) continue;
         const indexed: IndexedRule = { selector, declarations: rule.declarations, order: rule.order };
-        const classes = tokenClasses(selector);
-        if (classes) {
-          this.tokenRules.push({ classes, rule: indexed });
-          this.tokenTypes.add(classes.map((c) => c.slice(4)).join("."));
+        const match = tokenClasses(selector);
+        if (match) {
+          this.tokenRules.push({ ...match, rule: indexed });
+          this.tokenTypes.add(match.classes.map((c) => c.slice(4)).join("."));
         }
         const key = chromeKey(selector);
         const list = this.chrome.get(key) ?? [];
@@ -210,8 +264,9 @@ class Stylesheet {
   tokenStyle(type: string): TokenStyle {
     const classes = new Set(type.split(".").map((p) => "ace_" + p));
     const declarations = new Map<string, { important: boolean; rule: IndexedRule; value: string }>();
-    for (const { classes: required, rule } of this.tokenRules) {
+    for (const { classes: required, excluded, rule } of this.tokenRules) {
       if (!required.every((c) => classes.has(c))) continue;
+      if (excluded.some((group) => group.every((c) => classes.has(c)))) continue;
       for (const [property, d] of rule.declarations) {
         const candidate = { important: d.important, rule, value: d.value };
         const current = declarations.get(property);
@@ -1023,7 +1078,7 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
       name,
       type: dark ? "dark" : "light",
       colors: hexColors,
-      tokenColors,
+      tokenColors: options.mergeRules === false ? tokenColors : mergeTokenColors(tokenColors),
       semanticHighlighting: true,
       semanticTokenColors: semanticTokenColors(sheet, background, foreground),
     },

@@ -189,6 +189,7 @@ async function selectTheme() {
     ["rstudio", "RStudio"],
     ["rsthemes", "rsthemes"],
     ["rsthemes-base16", "rsthemes base16"],
+    ["community", "Community themes"],
   ];
   const items: ThemeItem[] = [];
   for (const [source, title] of groups) {

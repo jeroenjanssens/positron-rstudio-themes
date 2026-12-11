@@ -50,6 +50,17 @@ describe("CSS parser", () => {
     expect(rules[0].declarations.get("background")?.value).toBe('url("x;y")');
   });
 
+  it("resolves custom properties", () => {
+    const [root, editor] = parseCss(`
+      :root { --bg-rgb: 30, 30, 30; --bg: rgb(var(--bg-rgb)); }
+      .ace_editor { background: var(--bg); color: var(--missing, #ccc); border-color: var(--missing); }
+    `);
+    expect(root.selectors).toEqual([":root"]);
+    expect(editor.declarations.get("background")?.value).toBe("rgb(30, 30, 30)");
+    expect(editor.declarations.get("color")?.value).toBe("#ccc");
+    expect(editor.declarations.get("border-color")?.value).toBe("");
+  });
+
   it("parses selectors and specificity", () => {
     const s = parseSelector(".rstudio-themes-flat > .ace_marker-layer .ace_selection:hover")!;
     expect(s.compounds.map((c) => c.classes)).toEqual([["rstudio-themes-flat"], ["ace_marker-layer"], ["ace_selection"]]);
@@ -184,6 +195,17 @@ describe("convertRsTheme", () => {
     for (const rule of theme.tokenColors) {
       if (rule.settings.foreground) expect(rule.settings.foreground).toMatch(/^#[0-9a-f]{6}$/);
     }
+  });
+
+  it("supports :not() in token rules", () => {
+    const css = ".ace_editor { background: #111; color: #eee } .ace_keyword:not(.ace_operator), .ace_storage { color: #c586c0 } .ace_paren:not(.ace_keyword, .ace_rparen) { color: #ff0000 }";
+    expect(aceTokenForeground(css, "keyword")).toBe("#c586c0");
+    expect(aceTokenForeground(css, "keyword.operator")).toBe("#eeeeee");
+    expect(aceTokenForeground(css, "paren.lparen")).toBe("#ff0000");
+    expect(aceTokenForeground(css, "paren.keyword.operator")).toBe("#eeeeee");
+    const theme = convertRsTheme(css).theme;
+    expect(resolveStyle(theme, ["source.r", "keyword"]).foreground).toBe("#c586c0");
+    expect(resolveStyle(theme, ["source.r", "keyword.operator"]).foreground).toBe("#eeeeee");
   });
 
   it("copes with missing pieces", () => {

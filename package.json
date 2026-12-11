@@ -861,6 +861,111 @@
         "label": "rsthemes base16 Woodland",
         "uiTheme": "vs-dark",
         "path": "./themes/rsthemes-base16-base16-woodland.json"
+      },
+      {
+        "label": "rscodeio",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-rscodeio.json"
+      },
+      {
+        "label": "rscodeio Tomorrow Night Bright",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-rscodeio-tomorrow-night-bright.json"
+      },
+      {
+        "label": "Mojave Dark (Static)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-mojave-dark-static.json"
+      },
+      {
+        "label": "Mojave Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-mojave-dark.json"
+      },
+      {
+        "label": "rscentheme Blanche",
+        "uiTheme": "vs",
+        "path": "./themes/community-rscentheme-blanche.json"
+      },
+      {
+        "label": "rscentheme BR540",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-rscentheme-br540.json"
+      },
+      {
+        "label": "rscentheme Delina",
+        "uiTheme": "vs",
+        "path": "./themes/community-rscentheme-delina.json"
+      },
+      {
+        "label": "rscentheme H24",
+        "uiTheme": "vs",
+        "path": "./themes/community-rscentheme-h24.json"
+      },
+      {
+        "label": "rscentheme Iris Malikhân",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-rscentheme-iris-malikhan.json"
+      },
+      {
+        "label": "rscentheme Silver Mountain Water",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-rscentheme-silver-mountain-water.json"
+      },
+      {
+        "label": "rscentheme Pluriel",
+        "uiTheme": "vs",
+        "path": "./themes/community-rscentheme-pluriel.json"
+      },
+      {
+        "label": "rscentheme Rose of No Mans Land",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-rscentheme-rose-of-no-mans-land.json"
+      },
+      {
+        "label": "rscentheme Soleil Blanc",
+        "uiTheme": "vs",
+        "path": "./themes/community-rscentheme-soleil-blanc.json"
+      },
+      {
+        "label": "rscentheme Wood Sage and Sea Salt",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-rscentheme-wood-sage-and-sea-salt.json"
+      },
+      {
+        "label": "benharrap Blackout",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-benharrap-blackout.json"
+      },
+      {
+        "label": "benharrap Corymbia",
+        "uiTheme": "vs",
+        "path": "./themes/community-benharrap-corymbia.json"
+      },
+      {
+        "label": "benharrap Ghost Gum",
+        "uiTheme": "vs",
+        "path": "./themes/community-benharrap-ghost-gum.json"
+      },
+      {
+        "label": "benharrap Knitted",
+        "uiTheme": "vs",
+        "path": "./themes/community-benharrap-knitted.json"
+      },
+      {
+        "label": "benharrap Noodle",
+        "uiTheme": "vs",
+        "path": "./themes/community-benharrap-noodle.json"
+      },
+      {
+        "label": "benharrap Rosalie",
+        "uiTheme": "vs",
+        "path": "./themes/community-benharrap-rosalie.json"
+      },
+      {
+        "label": "benharrap Whiteout",
+        "uiTheme": "vs",
+        "path": "./themes/community-benharrap-whiteout.json"
       }
     ]
   },

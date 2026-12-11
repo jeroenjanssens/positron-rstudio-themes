@@ -83,7 +83,7 @@ export function packageTheme(theme: ColorTheme, options: { version?: string; sou
     "[Content_Types].xml": strToU8(contentTypes),
     "extension.vsixmanifest": strToU8(vsixManifest),
     "extension/package.json": strToU8(JSON.stringify(manifest, null, 2)),
-    "extension/themes/theme.json": strToU8(JSON.stringify(theme, null, 2)),
+    "extension/themes/theme.json": strToU8(JSON.stringify(theme)),
   });
   return { id: `${CONVERTED_PUBLISHER}.${name}`, label, vsix };
 }
