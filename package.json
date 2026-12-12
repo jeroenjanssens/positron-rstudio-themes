@@ -1047,7 +1047,10 @@
     "test": "vitest run",
     "package": "npm run build && vsce package --no-dependencies",
     "vscode:prepublish": "npm run build",
-    "build:explore": "tsx scripts/build-explore.ts"
+    "build:explore": "tsx scripts/build-explore.ts",
+    "screenshots:capture": "tsx scripts/screenshots/capture.ts",
+    "screenshots:compose": "tsx scripts/screenshots/compose.ts",
+    "screenshots": "npm run screenshots:capture && npm run screenshots:compose"
   },
   "dependencies": {
     "fflate": "^0.8.4"
@@ -1057,6 +1060,8 @@
     "@types/vscode": "1.90.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "umap-js": "^1.4.0",

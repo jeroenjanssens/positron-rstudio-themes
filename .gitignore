@@ -6,3 +6,4 @@ src/generated/
 *.vsix
 .DS_Store
 test/.cache/
+/screenshots/

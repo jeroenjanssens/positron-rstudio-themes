@@ -2,6 +2,8 @@
 
 Switching from RStudio to [Positron](https://positron.posit.co)? Bring your theme along.
 
+![Positron with all 181 themes, one diagonal stripe per theme, from the lightest at the top left to the darkest at the bottom right](images/theme-stripes.png)
+
 This extension includes all 34 editor themes that ship with RStudio, the 119 themes from [rsthemes](https://www.garrickadenbuie.com/project/rsthemes/) (including the base16 collection), and 28 popular community themes: [Catppuccin](https://github.com/catppuccin/rstudio), [rscodeio](https://github.com/anthonynorth/rscodeio), [Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme), [rscentheme](https://github.com/florale/rscentheme), [Ben Harrap's themes](https://github.com/benharrap/rsthemes), [Synthwave85](https://github.com/jnolis/synthwave85), [One Dark Pro](https://github.com/johnnybarrels/rstudio-one-dark-pro-theme), [Kiss](https://github.com/rileytwo/kiss), and [Pebble-Safe](https://github.com/DesiQuintans/Pebble-safe). It also converts any other RStudio theme (`.rstheme` file), such as the ones you added to RStudio yourself.
 
 Try the themes and the converter online at **https://positron-rstudio-themes.jeroenjanssens.com**, where you can also explore all themes on a map that puts similar themes close together, and filter them by contrast, colorfulness, background tint, readable colors, and colorblind-friendliness.
@@ -58,7 +60,10 @@ npm test
 npm run watch:site   # http://localhost:8123
 npm run package      # positron-rstudio-themes-<version>.vsix
 npm run fetch-themes # update vendor/ from RStudio and rsthemes
+npm run screenshots  # images/theme-stripes.png (macOS, needs Positron and R)
 ```
+
+`npm run screenshots` opens Positron in a fresh, separate profile, takes a screenshot with every theme (`screenshots/`), and combines them into one image with a diagonal stripe per theme, from light to dark. It takes about 6 minutes; leave the window alone while it runs. Use `npm run screenshots:capture -- --only "<label>"` to retake some themes and `npm run screenshots:compose` to rebuild the image (add `-- --layout bands` or `-- --layout tiles` for horizontal bands or a grid).
 
 The converter (`src/core/`) has no dependencies on Node or VS Code. The extension (`src/extension/`), the website (`src/site/`), and the build script (`scripts/build-themes.ts`) all use it.
 
