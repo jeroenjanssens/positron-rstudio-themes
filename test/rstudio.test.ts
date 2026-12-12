@@ -33,3 +33,14 @@ describe("RStudio config", () => {
     expect(themes.map((t) => t.name)).toEqual(["Unnamed", "My Theme"]);
   });
 });
+
+describe("cycling through themes", async () => {
+  const { stepIndex } = await import("../src/extension/cycle.ts");
+  it("wraps around, and starts at either end from a theme that isn't ours", () => {
+    expect(stepIndex(0, 3, 1)).toBe(1);
+    expect(stepIndex(2, 3, 1)).toBe(0);
+    expect(stepIndex(0, 3, -1)).toBe(2);
+    expect(stepIndex(-1, 3, 1)).toBe(0);
+    expect(stepIndex(-1, 3, -1)).toBe(2);
+  });
+});

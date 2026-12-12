@@ -52,6 +52,21 @@
         "category": "RStudio Themes"
       },
       {
+        "command": "positronRstudioThemes.nextTheme",
+        "title": "Next RStudio Theme",
+        "category": "RStudio Themes"
+      },
+      {
+        "command": "positronRstudioThemes.previousTheme",
+        "title": "Previous RStudio Theme",
+        "category": "RStudio Themes"
+      },
+      {
+        "command": "positronRstudioThemes.randomTheme",
+        "title": "Random RStudio Theme",
+        "category": "RStudio Themes"
+      },
+      {
         "command": "positronRstudioThemes.convertTheme",
         "title": "Convert RStudio Theme...",
         "category": "RStudio Themes"
@@ -933,11 +948,6 @@
         "path": "./themes/community-rscentheme-wood-sage-and-sea-salt.json"
       },
       {
-        "label": "benharrap Blackout",
-        "uiTheme": "vs-dark",
-        "path": "./themes/community-benharrap-blackout.json"
-      },
-      {
         "label": "benharrap Corymbia",
         "uiTheme": "vs",
         "path": "./themes/community-benharrap-corymbia.json"
@@ -963,9 +973,24 @@
         "path": "./themes/community-benharrap-rosalie.json"
       },
       {
-        "label": "benharrap Whiteout",
+        "label": "Catppuccin Frappé (RStudio)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-catppuccin-frappe-rstudio.json"
+      },
+      {
+        "label": "Catppuccin Latte (RStudio)",
         "uiTheme": "vs",
-        "path": "./themes/community-benharrap-whiteout.json"
+        "path": "./themes/community-catppuccin-latte-rstudio.json"
+      },
+      {
+        "label": "Catppuccin Macchiato (RStudio)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-catppuccin-macchiato-rstudio.json"
+      },
+      {
+        "label": "Catppuccin Mocha (RStudio)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-catppuccin-mocha-rstudio.json"
       },
       {
         "label": "Synthwave85",
@@ -992,6 +1017,23 @@
         "uiTheme": "vs",
         "path": "./themes/community-pebble-safe-light.json"
       }
+    ],
+    "keybindings": [
+      {
+        "command": "positronRstudioThemes.nextTheme",
+        "key": "ctrl+alt+cmd+]",
+        "when": "isMac"
+      },
+      {
+        "command": "positronRstudioThemes.previousTheme",
+        "key": "ctrl+alt+cmd+[",
+        "when": "isMac"
+      },
+      {
+        "command": "positronRstudioThemes.randomTheme",
+        "key": "ctrl+alt+cmd+r",
+        "when": "isMac"
+      }
     ]
   },
   "scripts": {
@@ -999,12 +1041,13 @@
     "build:themes": "tsx scripts/build-themes.ts",
     "build:extension": "node scripts/build.js extension",
     "build:site": "node scripts/build.js site",
-    "build": "npm run build:themes && node scripts/build.js",
+    "build": "npm run build:themes && npm run build:explore && node scripts/build.js",
     "watch:site": "node scripts/build.js site --serve",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "package": "npm run build && vsce package --no-dependencies",
-    "vscode:prepublish": "npm run build"
+    "vscode:prepublish": "npm run build",
+    "build:explore": "tsx scripts/build-explore.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4"
@@ -1016,6 +1059,7 @@
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
+    "umap-js": "^1.4.0",
     "vitest": "^5.1.2",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.4.1"

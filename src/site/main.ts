@@ -2,6 +2,9 @@ import type { CatalogEntry } from "../core/catalog.ts";
 import { convertRsTheme, type ColorTheme, type ConversionResult } from "../core/convert.ts";
 import { rawUrl } from "../core/url.ts";
 import { packageTheme, slugify } from "../core/vsix.ts";
+import { themePalette, type ExploreData } from "../core/explore.ts";
+import { themeTraits, traitTags, type Traits } from "../core/traits.ts";
+import { setUpExplore } from "./explore.ts";
 import { positronPreview, rstudioDocument } from "./preview.ts";
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -15,6 +18,8 @@ interface Loaded {
 let catalog: CatalogEntry[] = [];
 let loaded: Loaded | undefined;
 let result: ConversionResult | undefined;
+let explore: ReturnType<typeof setUpExplore> | undefined;
+const traitsByLabel = new Map<string, Traits>();
 
 // ---- Converter --------------------------------------------------------------
 
@@ -52,9 +57,40 @@ function convert() {
   warnings.hidden = result.warnings.length === 0;
   warnings.textContent = result.warnings.join(" ");
 
+  showOnMap();
+  const traits = $("#traits");
+  traits.textContent = `Characteristics: ${traitTags(themeTraits(themePalette(result.theme))).join(" · ")}`;
+  traits.hidden = false;
+
   const iframe = $<HTMLIFrameElement>("#rstudio-preview");
   iframe.srcdoc = rstudioDocument(loaded.css, result.isDark);
   $("#positron-preview").replaceChildren(positronPreview(result.theme));
+}
+
+/** Pin a bundled theme on the map, or place a converted one next to its closest themes. */
+function showOnMap() {
+  const closest = $("#closest");
+  closest.hidden = true;
+  if (!explore || !loaded || !result) return;
+  if (loaded.bundled) {
+    explore.placeUserTheme(undefined);
+    explore.select(loaded.bundled.label);
+    return;
+  }
+  const nearest = explore.placeUserTheme(result.theme, result.name);
+  closest.replaceChildren(
+    "Closest included themes: ",
+    ...nearest.flatMap((t, k) => {
+      const button = Object.assign(document.createElement("button"), { type: "button", className: "link", textContent: t.label });
+      button.addEventListener("click", () => {
+        explore?.select(t.label);
+        $("#explore").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      return k ? [", ", button] : [button];
+    }),
+    " (see where yours lands on the map below).",
+  );
+  closest.hidden = false;
 }
 
 function showError(message?: string) {
@@ -142,23 +178,35 @@ function setUpConverter() {
 // ---- Gallery ----------------------------------------------------------------
 
 const themeCache = new Map<string, Promise<ColorTheme>>();
-const fetchTheme = (entry: CatalogEntry) => {
+const fetchTheme = (entry: { path: string }) => {
   if (!themeCache.has(entry.path)) themeCache.set(entry.path, fetch(entry.path).then((r) => r.json()));
   return themeCache.get(entry.path)!;
 };
 
+/** The filters above the map, which apply to the map and the list */
+function matchesFilters(theme: { label: string; source: string; dark: boolean }) {
+  const value = (id: string) => $<HTMLSelectElement>(id).value;
+  const checked = (id: string) => $<HTMLInputElement>(id).checked;
+  const query = $<HTMLInputElement>("#filter-query").value.trim().toLowerCase();
+  const traits = traitsByLabel.get(theme.label);
+  const is = (id: string, key: "contrast" | "colors" | "background") => value(id) === "all" || traits?.[key] === value(id);
+  return (
+    (value("#filter-source") === "all" || theme.source === value("#filter-source")) &&
+    (value("#filter-mode") === "all" || (value("#filter-mode") === "dark") === theme.dark) &&
+    is("#filter-contrast", "contrast") &&
+    is("#filter-colors", "colors") &&
+    is("#filter-background", "background") &&
+    (!checked("#filter-readable") || !!traits?.readable) &&
+    (!checked("#filter-colorblind") || !!traits?.colorblindFriendly) &&
+    (!query || theme.label.toLowerCase().includes(query))
+  );
+}
+
 function renderGallery() {
   const grid = $("#gallery");
-  const source = $<HTMLSelectElement>("#filter-source").value;
-  const mode = $<HTMLSelectElement>("#filter-mode").value;
-  const query = $<HTMLInputElement>("#filter-query").value.trim().toLowerCase();
-  const entries = catalog.filter(
-    (t) =>
-      (source === "all" || t.source === source) &&
-      (mode === "all" || (mode === "dark") === t.dark) &&
-      (!query || t.label.toLowerCase().includes(query)),
-  );
-  $("#gallery-count").textContent = `${entries.length} theme${entries.length === 1 ? "" : "s"}`;
+  const entries = catalog.filter(matchesFilters);
+  $("#filter-count").textContent = `${entries.length} theme${entries.length === 1 ? "" : "s"}`;
+  explore?.filter(matchesFilters);
 
   const observer = new IntersectionObserver(
     (items) => {
@@ -198,13 +246,34 @@ async function loadBundled(entry: CatalogEntry) {
 }
 
 async function setUpGallery() {
-  catalog = await fetch("catalog.json").then((r) => r.json());
-  for (const id of ["#filter-source", "#filter-mode", "#filter-query"]) $(id).addEventListener("input", renderGallery);
+  const [catalogJson, exploreJson] = await Promise.all([
+    fetch("catalog.json").then((r) => r.json()),
+    fetch("explore.json").then((r) => r.json() as Promise<ExploreData>),
+  ]);
+  catalog = catalogJson;
+  for (const t of exploreJson.themes) traitsByLabel.set(t.label, t.traits);
+  explore = setUpExplore({
+    data: exploreJson,
+    svg: document.querySelector<SVGSVGElement>("#explore-map")!,
+    panel: $("#explore .explore-panel"),
+    fetchTheme,
+    onOpen: (theme) => {
+      const entry = catalog.find((t) => t.file === theme.file);
+      if (!entry) return;
+      history.replaceState(null, "", `#theme=${entry.file}`);
+      void loadBundled(entry);
+    },
+  });
+  for (const id of ["#filter-source", "#filter-mode", "#filter-contrast", "#filter-colors", "#filter-background", "#filter-readable", "#filter-colorblind", "#filter-query"]) {
+    $(id).addEventListener("input", renderGallery);
+  }
   renderGallery();
   // Links like #theme=rstudio/cobalt.rstheme open a bundled theme
   const file = new URLSearchParams(location.hash.slice(1)).get("theme");
   const entry = catalog.find((t) => t.file === file);
   if (entry) void loadBundled(entry);
+  // Start the map with RStudio's default theme
+  else explore.select("RStudio Textmate");
 }
 
 setUpConverter();

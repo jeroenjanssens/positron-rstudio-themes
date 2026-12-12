@@ -32,6 +32,7 @@ if (want("site")) {
   await cp("themes", "site-dist/themes", { recursive: true });
   await cp("vendor", "site-dist/rstheme", { recursive: true });
   await cp("src/generated/catalog.json", "site-dist/catalog.json");
+  await cp("src/generated/explore.json", "site-dist/explore.json");
   const options = {
     entryPoints: ["src/site/main.ts"],
     outfile: "site-dist/main.js",

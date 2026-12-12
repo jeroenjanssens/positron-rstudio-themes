@@ -36,7 +36,21 @@ const SOURCES: Source[] = [
     license: "LICENSE",
   },
   { dir: "community/rscentheme", repo: "florale/rscentheme", ref: "main", paths: ["inst/themes"], license: "LICENSE.md" },
-  { dir: "community/benharrap", repo: "benharrap/rsthemes", ref: "main", paths: [""], license: "LICENSE" },
+  // Blackout and Whiteout are templates (every color is #000000 or #ffffff)
+  {
+    dir: "community/benharrap",
+    repo: "benharrap/rsthemes",
+    ref: "main",
+    paths: ["corymbia.rstheme", "ghostgum.rstheme", "knitted.rstheme", "noodle.rstheme", "rosalie.rstheme"],
+    license: "LICENSE",
+  },
+  {
+    dir: "community/catppuccin",
+    repo: "catppuccin/rstudio",
+    ref: "main",
+    paths: ["catppuccin-latte.rstheme", "catppuccin-frappe.rstheme", "catppuccin-macchiato.rstheme", "catppuccin-mocha.rstheme"],
+    license: "LICENSE",
+  },
   { dir: "community/synthwave85", repo: "jnolis/synthwave85", ref: "master", paths: ["Synthwave85.rstheme"], license: "LICENSE" },
   {
     dir: "community/one-dark-pro",

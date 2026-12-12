@@ -5,6 +5,7 @@ import { convertRsTheme } from "../core/convert.ts";
 import { rawUrl } from "../core/url.ts";
 import { packageTheme } from "../core/vsix.ts";
 import catalogJson from "../generated/catalog.json";
+import { stepIndex } from "./cycle.ts";
 import { installedThemes, selectedTheme, type InstalledTheme } from "./rstudio.ts";
 
 const catalog = catalogJson as CatalogEntry[];
@@ -21,6 +22,9 @@ export function activate(ctx: vscode.ExtensionContext) {
     ctx.subscriptions.push(vscode.commands.registerCommand(id, (...args) => run(() => fn(...args))));
   register("positronRstudioThemes.useRStudioTheme", useRStudioTheme);
   register("positronRstudioThemes.selectTheme", selectTheme);
+  register("positronRstudioThemes.nextTheme", () => stepTheme(1));
+  register("positronRstudioThemes.previousTheme", () => stepTheme(-1));
+  register("positronRstudioThemes.randomTheme", randomTheme);
   register("positronRstudioThemes.convertTheme", convertTheme);
   register("positronRstudioThemes.convertFile", convertFile);
   register("positronRstudioThemes.openWebsite", () => vscode.env.openExternal(vscode.Uri.parse(WEBSITE)));
@@ -234,6 +238,48 @@ async function selectTheme() {
     }
   });
   pick.show();
+}
+
+// ---- Cycling through the bundled themes --------------------------------------
+
+/**
+ * The themes to cycle through. When Positron follows the OS light/dark mode,
+ * a theme of the other kind wouldn't show, so only use themes of the current kind.
+ */
+function cycleThemes(): CatalogEntry[] {
+  if (!vscode.workspace.getConfiguration("window").get<boolean>("autoDetectColorScheme")) return catalog;
+  const kind = vscode.window.activeColorTheme.kind;
+  const dark = kind === vscode.ColorThemeKind.Dark || kind === vscode.ColorThemeKind.HighContrast;
+  return catalog.filter((t) => t.dark === dark);
+}
+
+function currentThemeLabel(): string | undefined {
+  const config = vscode.workspace.getConfiguration("workbench");
+  if (vscode.workspace.getConfiguration("window").get<boolean>("autoDetectColorScheme")) {
+    const kind = vscode.window.activeColorTheme.kind;
+    const dark = kind === vscode.ColorThemeKind.Dark || kind === vscode.ColorThemeKind.HighContrast;
+    return config.get<string>(dark ? "preferredDarkColorTheme" : "preferredLightColorTheme");
+  }
+  return config.get<string>("colorTheme");
+}
+
+async function showCycled(entry: CatalogEntry, themes: CatalogEntry[]) {
+  await applyTheme(entry.label, entry.dark);
+  vscode.window.setStatusBarMessage(`RStudio Themes: ${entry.label} (${themes.indexOf(entry) + 1}/${themes.length})`, 4000);
+}
+
+/** Switch to the next (1) or previous (-1) bundled theme, wrapping around. */
+async function stepTheme(direction: 1 | -1) {
+  const themes = cycleThemes();
+  const current = themes.findIndex((t) => t.label === currentThemeLabel());
+  await showCycled(themes[stepIndex(current, themes.length, direction)], themes);
+}
+
+/** Switch to a random bundled theme, other than the current one. */
+async function randomTheme() {
+  const themes = cycleThemes();
+  const others = themes.filter((t) => t.label !== currentThemeLabel());
+  await showCycled(others[Math.floor(Math.random() * others.length)], themes);
 }
 
 // ---- Converting -------------------------------------------------------------

@@ -180,6 +180,15 @@ textarea {
   }
 }
 
+label.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .drop {
   display: grid;
   place-items: center;
@@ -298,10 +307,133 @@ figcaption {
 
 .filters {
   display: flex;
-  gap: 10px;
+  gap: 10px 14px;
   flex-wrap: wrap;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+}
+
+.filters + :not(.filters) {
+  margin-top: 16px;
+}
+
+.explore-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.explore-map {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.explore-map:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.explore-region {
+  font: 600 12px system-ui, sans-serif;
+  fill: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.explore-divider {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.pie-gap {
+  fill: var(--surface);
+}
+
+.pie-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+
+.pie-body {
+  transition: transform 0.12s ease-out;
+}
+
+.pie.hovered .pie-body {
+  transform: scale(1.45);
+}
+
+.pie-pin {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  display: none;
+}
+
+.pie.pinned .pie-pin {
+  display: inline;
+}
+
+.pie.dimmed {
+  opacity: 0.12;
+}
+
+.user-ring {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.explore-label {
+  font: 600 12px system-ui, sans-serif;
+  fill: var(--fg);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.explore-panel h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.explore-panel .explore-meta {
+  margin: 2px 0 10px;
+}
+
+.explore-panel .positron-frame {
+  height: 360px;
+}
+
+.explore-similar {
+  min-height: 3em;
+}
+
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .explore-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .gallery {
@@ -341,6 +473,16 @@ figcaption {
   padding: 8px 12px;
   font-size: 0.9rem;
   font-weight: 500;
+}
+
+.thanks {
+  max-width: 52rem;
+  padding-left: 1.2rem;
+  margin: 0 0 16px;
+}
+
+.thanks li {
+  margin-bottom: 8px;
 }
 
 footer {

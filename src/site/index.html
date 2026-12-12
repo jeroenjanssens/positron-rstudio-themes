@@ -24,7 +24,7 @@
           <li>
             <h3>Every RStudio theme</h3>
             <p>
-              All 34 themes that come with RStudio, all 119 from rsthemes, and 26 popular community themes, in Positron's
+              All 34 themes that come with RStudio, all 119 from rsthemes, and 28 popular community themes, in Positron's
               theme picker.
             </p>
           </li>
@@ -66,7 +66,9 @@
         <p>
           In Positron, open the Extensions view, search for <strong>RStudio Themes for Positron</strong>, and click
           Install. Then run <kbd>RStudio Themes: Use My RStudio Theme</kbd> from the Command Palette to switch to the
-          theme you use in RStudio, or <kbd>RStudio Themes: Browse RStudio Themes...</kbd> to try them all.
+          theme you use in RStudio, or <kbd>RStudio Themes: Browse RStudio Themes...</kbd> to try them all. To flip
+          through them quickly, use <kbd>RStudio Themes: Next RStudio Theme</kbd>, <kbd>Previous RStudio Theme</kbd>, or
+          <kbd>Random RStudio Theme</kbd>, or on a Mac, <kbd>⌃⌥⌘]</kbd>, <kbd>⌃⌥⌘[</kbd>, and <kbd>⌃⌥⌘R</kbd>.
         </p>
         <p>
           The extension can also convert themes for you: run <kbd>RStudio Themes: Convert RStudio Theme...</kbd> to
@@ -107,6 +109,8 @@
           </div>
           <p id="bundled-note" class="note" hidden></p>
           <p id="warnings" class="warning" hidden></p>
+          <p id="traits" class="muted" hidden></p>
+          <p id="closest" class="muted" hidden></p>
           <div class="previews">
             <figure>
               <figcaption>In RStudio (with “Highlight R function calls” on)</figcaption>
@@ -129,8 +133,12 @@
         </div>
       </section>
 
-      <section id="themes">
-        <h2>Included themes</h2>
+      <section id="explore">
+        <h2>Explore</h2>
+        <p>
+          Every included theme, as a donut of its colors around its background color. Similar themes are close together;
+          the position has no other meaning. Hover over a theme to preview it, click to pin it, or use the arrow keys.
+        </p>
         <div class="filters">
           <select id="filter-source" aria-label="Source">
             <option value="all">All sources</option>
@@ -144,10 +152,128 @@
             <option value="dark">Dark</option>
             <option value="light">Light</option>
           </select>
-          <input id="filter-query" type="search" placeholder="Search" aria-label="Search themes" />
-          <span id="gallery-count" class="muted"></span>
+          <select id="filter-contrast" aria-label="Contrast">
+            <option value="all">Any contrast</option>
+            <option value="soft">Soft contrast</option>
+            <option value="standard">Standard contrast</option>
+            <option value="high">High contrast</option>
+          </select>
+          <select id="filter-colors" aria-label="Colors">
+            <option value="all">Any colors</option>
+            <option value="muted">Muted colors</option>
+            <option value="balanced">Balanced colors</option>
+            <option value="vivid">Vivid colors</option>
+          </select>
+          <select id="filter-background" aria-label="Background">
+            <option value="all">Any background</option>
+            <option value="neutral">Neutral background</option>
+            <option value="cool">Cool tint</option>
+            <option value="warm">Warm tint</option>
+            <option value="black">Pitch black</option>
+          </select>
         </div>
+        <div class="filters">
+          <label class="check" title="All syntax colors reach a contrast of 4.5:1 against the background, and comments, which most themes dim on purpose, 3:1 (WCAG AA)">
+            <input id="filter-readable" type="checkbox" /> Readable colors
+          </label>
+          <label class="check" title="Keywords, strings, numbers, comments, and functions stay distinguishable in a simulation of red-green colorblindness (deuteranopia and protanopia). A good sign, not a guarantee.">
+            <input id="filter-colorblind" type="checkbox" /> Colorblind-friendly
+          </label>
+          <input id="filter-query" type="search" placeholder="Search by name" aria-label="Search themes by name" />
+          <span id="filter-count" class="muted"></span>
+        </div>
+        <div class="explore-grid">
+          <svg
+            id="explore-map"
+            class="explore-map"
+            tabindex="0"
+            role="img"
+            aria-label="Map of the included themes. Use the arrow keys to move between themes and Enter to compare one with RStudio."
+          ></svg>
+          <aside class="explore-panel" aria-live="polite">
+            <h3 class="explore-title">Hover over a theme</h3>
+            <p class="explore-meta muted"></p>
+            <div class="explore-preview positron-frame"></div>
+            <p class="explore-similar muted"></p>
+            <button class="explore-open" type="button" disabled>Compare with RStudio</button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="themes">
+        <h2>Included themes</h2>
+        <p class="muted">The same themes as a list, filtered like the map above. Click one to compare it with RStudio.</p>
         <div id="gallery" class="gallery"></div>
+      </section>
+
+      <section id="acknowledgments">
+        <h2>Acknowledgments</h2>
+        <p>
+          This extension exists thanks to the people who made these themes. Thank you for sharing your work so freely!
+          Every theme is used under its own license; see
+          <a href="https://github.com/jeroenjanssens/positron-rstudio-themes/blob/main/THIRD_PARTY_NOTICES.md">the notices</a>.
+        </p>
+        <ul class="thanks">
+          <li>
+            <strong>RStudio's editor themes</strong>, by <a href="https://posit.co">Posit</a> and the RStudio team. Most
+            are adapted from themes for the <a href="https://ace.c9.io">Ace editor</a>, which in turn build on classics
+            such as Tomorrow by Chris Kempson, Monokai by Wimer Hazenberg, Solarized by Ethan Schoonover, and Dracula by
+            Zeno Rocha.
+          </li>
+          <li>
+            <strong><a href="https://github.com/gadenbuie/rsthemes">rsthemes</a></strong>, by
+            <a href="https://www.garrickadenbuie.com">Garrick Aden-Buie</a>, with palettes by many others:
+            <a href="https://github.com/chriskempson/base16">base16</a> (Chris Kempson and contributors),
+            <a href="https://github.com/sailorhg/fairyfloss">Fairyfloss</a> (Amy Wibowo),
+            <a href="https://github.com/biletskyy/flatwhite-syntax">Flat White</a> (Dmitry Biletskyy),
+            <a href="https://github.com/arcticicestudio/nord">Nord</a> (Sven Greb),
+            <a href="https://github.com/marcoms/oceanic-plus">Oceanic Plus</a> (Marco Scannadinari),
+            One Dark and One Light (the Atom team),
+            <a href="https://ethanschoonover.com/solarized">Solarized</a> (Ethan Schoonover),
+            <a href="https://horizontheme.netlify.app">Horizon</a> (Jonathan Olaleye),
+            <a href="https://github.com/ericwbailey/a11y-syntax-highlighting">a11y-syntax-highlighting</a> (Eric Bailey),
+            <a href="https://github.com/sdras/night-owl-vscode-theme">Night Owl</a> (Sarah Drasner; first brought to RStudio
+            by <a href="https://github.com/batpigandme/night-owlish">Mara Averick</a>),
+            <a href="https://material-theme.com">Material</a> (contributed by Zac de Lusignan),
+            <a href="https://wvsc.dev">Serendipity</a> (wickedtemplates),
+            <a href="https://github.com/embark-theme">Embark</a> (Eric Hunt),
+            <a href="https://github.com/sainnhe/everforest">Everforest</a> (sainnhe),
+            <a href="https://rosepinetheme.com">Rosé Pine</a> (the Rosé Pine team), Elm, and Yule RStudio (Garrick Aden-Buie).
+          </li>
+          <li><strong><a href="https://github.com/catppuccin/rstudio">Catppuccin</a></strong>, by the Catppuccin team.</li>
+          <li>
+            <strong><a href="https://github.com/anthonynorth/rscodeio">rscodeio</a></strong>, by Anthony North, with Miles
+            McBain.
+          </li>
+          <li><strong><a href="https://github.com/patrickshox/Mojave-Dark-RStudio-Theme">Mojave Dark</a></strong>, by Patrick Botros.</li>
+          <li><strong><a href="https://github.com/florale/rscentheme">rscentheme</a></strong>, by Flora Le.</li>
+          <li><strong><a href="https://github.com/benharrap/rsthemes">Corymbia, Ghost Gum, Knitted, Noodle, and Rosalie</a></strong>, by Ben Harrap.</li>
+          <li><strong><a href="https://github.com/jnolis/synthwave85">Synthwave85</a></strong>, by Jacqueline Nolis.</li>
+          <li><strong><a href="https://github.com/johnnybarrels/rstudio-one-dark-pro-theme">One Dark Pro</a></strong> for RStudio, by johnnybarrels.</li>
+          <li><strong><a href="https://github.com/rileytwo/kiss">Kiss</a></strong>, by Riley Roach.</li>
+          <li><strong><a href="https://github.com/DesiQuintans/Pebble-safe">Pebble-Safe</a></strong>, by Desi Quintans.</li>
+        </ul>
+        <p>Thanks also to:</p>
+        <ul class="thanks">
+          <li>
+            <a href="https://ivelasq.rbind.io">Isabella Velásquez</a>, for her inspiring blog post
+            <a href="https://ivelasq.rbind.io/blog/positron-theme/">about bringing Tomorrow Night Bright to Positron</a>.
+            It showed how much the colors around the editor matter, pointed to RStudio's own rainbow parentheses, and
+            made a strong case for restraint in syntax highlighting. Thanks also to Gustavo Velásquez, with whom she made
+            the Tomorrow Night Bright (R Classic) theme.
+          </li>
+          <li>
+            Max Alletsee, whose <a href="https://github.com/max-alletsee/rstudio-themes">collection of RStudio themes</a>
+            helped find the community themes.
+          </li>
+          <li>
+            The Positron and Quarto teams, whose syntax grammars the tests check every theme against, and the makers of
+            <a href="https://github.com/microsoft/vscode-textmate">vscode-textmate</a>,
+            <a href="https://github.com/PAIR-code/umap-js">umap-js</a>,
+            <a href="https://github.com/101arrowz/fflate">fflate</a>, <a href="https://esbuild.github.io">esbuild</a>, and
+            <a href="https://vitest.dev">Vitest</a>.
+          </li>
+        </ul>
       </section>
     </main>
 
@@ -155,16 +281,7 @@
       <p>
         Made by <a href="https://jeroenjanssens.com">Jeroen Janssens</a>.
         <a href="https://github.com/jeroenjanssens/positron-rstudio-themes">Source on GitHub</a>.
-        Themes from <a href="https://github.com/rstudio/rstudio">RStudio</a>,
-        <a href="https://github.com/gadenbuie/rsthemes">rsthemes</a> by Garrick Aden-Buie,
-        <a href="https://github.com/anthonynorth/rscodeio">rscodeio</a> by Anthony North,
-        <a href="https://github.com/patrickshox/Mojave-Dark-RStudio-Theme">Mojave Dark</a> by Patrick Botros,
-        <a href="https://github.com/florale/rscentheme">rscentheme</a>,
-        <a href="https://github.com/benharrap/rsthemes">Ben Harrap's themes</a>,
-        <a href="https://github.com/jnolis/synthwave85">Synthwave85</a>,
-        <a href="https://github.com/johnnybarrels/rstudio-one-dark-pro-theme">One Dark Pro</a>,
-        <a href="https://github.com/rileytwo/kiss">Kiss</a>, and
-        <a href="https://github.com/DesiQuintans/Pebble-safe">Pebble-Safe</a>.
+        RStudio and Positron are trademarks of Posit Software, PBC.
       </p>
     </footer>
   </body>

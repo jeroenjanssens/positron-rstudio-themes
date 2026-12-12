@@ -31,6 +31,17 @@ const SOURCES: Source[] = [
   { dir: "vendor/community/mojave-dark", source: "community", pack: "Mojave Dark", label: (n) => n },
   { dir: "vendor/community/rscentheme", source: "community", pack: "rscentheme", label: (n) => `rscentheme ${n.replace(/\s*rscentheme$/, "")}` },
   { dir: "vendor/community/benharrap", source: "community", pack: "benharrap", label: (n) => `benharrap ${n}` },
+  {
+    dir: "vendor/community/catppuccin",
+    source: "community",
+    pack: "Catppuccin",
+    // The official VS Code extension has themes named "Catppuccin Mocha" etc.
+    label: (n) => {
+      const flavor = n.replace(/^catppuccin-/, "");
+      const names: Record<string, string> = { latte: "Latte", frappe: "Frappé", macchiato: "Macchiato", mocha: "Mocha" };
+      return `Catppuccin ${names[flavor] ?? flavor} (RStudio)`;
+    },
+  },
   { dir: "vendor/community/synthwave85", source: "community", pack: "Synthwave85", label: (n) => n },
   // VS Code themes with these exact names exist, and labels must be unique
   { dir: "vendor/community/one-dark-pro", source: "community", pack: "One Dark Pro", label: (n) => `${n} (RStudio)` },
