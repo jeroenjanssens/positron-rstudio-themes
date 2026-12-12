@@ -37,6 +37,22 @@ const SOURCES: Source[] = [
   },
   { dir: "community/rscentheme", repo: "florale/rscentheme", ref: "main", paths: ["inst/themes"], license: "LICENSE.md" },
   { dir: "community/benharrap", repo: "benharrap/rsthemes", ref: "main", paths: [""], license: "LICENSE" },
+  { dir: "community/synthwave85", repo: "jnolis/synthwave85", ref: "master", paths: ["Synthwave85.rstheme"], license: "LICENSE" },
+  {
+    dir: "community/one-dark-pro",
+    repo: "johnnybarrels/rstudio-one-dark-pro-theme",
+    ref: "master",
+    paths: ["OneDarkPro.rstheme"],
+    license: "LICENSE",
+  },
+  { dir: "community/kiss", repo: "rileytwo/kiss", ref: "main", paths: ["rstudio/kiss.rstheme"], license: "LICENSE.txt" },
+  {
+    dir: "community/pebble-safe",
+    repo: "DesiQuintans/Pebble-safe",
+    ref: "master",
+    paths: ["Pebble-Safe_Dark.rstheme", "Pebble-Safe_Light.rstheme"],
+    license: "LICENSE",
+  },
 ];
 
 async function getJson(url: string): Promise<unknown> {

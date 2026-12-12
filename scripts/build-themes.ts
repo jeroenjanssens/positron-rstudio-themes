@@ -31,6 +31,11 @@ const SOURCES: Source[] = [
   { dir: "vendor/community/mojave-dark", source: "community", pack: "Mojave Dark", label: (n) => n },
   { dir: "vendor/community/rscentheme", source: "community", pack: "rscentheme", label: (n) => `rscentheme ${n.replace(/\s*rscentheme$/, "")}` },
   { dir: "vendor/community/benharrap", source: "community", pack: "benharrap", label: (n) => `benharrap ${n}` },
+  { dir: "vendor/community/synthwave85", source: "community", pack: "Synthwave85", label: (n) => n },
+  // VS Code themes with these exact names exist, and labels must be unique
+  { dir: "vendor/community/one-dark-pro", source: "community", pack: "One Dark Pro", label: (n) => `${n} (RStudio)` },
+  { dir: "vendor/community/kiss", source: "community", pack: "Kiss", label: (n) => `${n} (RStudio)` },
+  { dir: "vendor/community/pebble-safe", source: "community", pack: "Pebble-Safe", label: (n) => n },
 ];
 
 await rm("themes", { recursive: true, force: true });

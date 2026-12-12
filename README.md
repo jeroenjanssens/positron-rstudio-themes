@@ -2,13 +2,13 @@
 
 Switching from RStudio to [Positron](https://positron.posit.co)? Bring your theme along.
 
-This extension includes all 34 editor themes that ship with RStudio, the 119 themes from [rsthemes](https://www.garrickadenbuie.com/project/rsthemes/) (including the base16 collection), and 21 popular community themes: [rscodeio](https://github.com/anthonynorth/rscodeio), [Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme), [rscentheme](https://github.com/florale/rscentheme), and [Ben Harrap's themes](https://github.com/benharrap/rsthemes). It also converts any other RStudio theme (`.rstheme` file), such as the ones you added to RStudio yourself.
+This extension includes all 34 editor themes that ship with RStudio, the 119 themes from [rsthemes](https://www.garrickadenbuie.com/project/rsthemes/) (including the base16 collection), and 26 popular community themes: [rscodeio](https://github.com/anthonynorth/rscodeio), [Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme), [rscentheme](https://github.com/florale/rscentheme), [Ben Harrap's themes](https://github.com/benharrap/rsthemes), [Synthwave85](https://github.com/jnolis/synthwave85), [One Dark Pro](https://github.com/johnnybarrels/rstudio-one-dark-pro-theme), [Kiss](https://github.com/rileytwo/kiss), and [Pebble-Safe](https://github.com/DesiQuintans/Pebble-safe). It also converts any other RStudio theme (`.rstheme` file), such as the ones you added to RStudio yourself.
 
 Try the themes and the converter online at **https://positron-rstudio-themes.jeroenjanssens.com**.
 
 ## Features
 
-- **Every RStudio theme**: all 34 themes that come with RStudio, all 119 from rsthemes, and 21 popular community themes, in Positron's theme picker.
+- **Every RStudio theme**: all 34 themes that come with RStudio, all 119 from rsthemes, and 26 popular community themes, in Positron's theme picker.
 - **Your colors, everywhere**: the theme's own colors, in the editor and also in the console, sidebar, tabs, and the rest of Positron.
 - **One command to switch**: *Use My RStudio Theme* reads your RStudio settings and switches Positron to the same theme.
 - **More than RStudio can show**: function calls, parameters, rainbow parentheses, and code inside strings like `f"{x}"` and `` `${x}` ``, all in the theme's colors.
@@ -63,6 +63,6 @@ The converter (`src/core/`) has no dependencies on Node or VS Code. The extensio
 
 ## Credits
 
-The themes come from [RStudio](https://github.com/rstudio/rstudio); from [rsthemes](https://github.com/gadenbuie/rsthemes) by Garrick Aden-Buie, which in turn credits many palette authors; and from [rscodeio](https://github.com/anthonynorth/rscodeio) by Anthony North, [Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme) by Patrick Shox, [rscentheme](https://github.com/florale/rscentheme), and [Ben Harrap](https://github.com/benharrap/rsthemes). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The themes come from [RStudio](https://github.com/rstudio/rstudio); from [rsthemes](https://github.com/gadenbuie/rsthemes) by Garrick Aden-Buie, which in turn credits many palette authors; and from [rscodeio](https://github.com/anthonynorth/rscodeio) by Anthony North, [Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme) by Patrick Botros, [rscentheme](https://github.com/florale/rscentheme), [Ben Harrap](https://github.com/benharrap/rsthemes), [Synthwave85](https://github.com/jnolis/synthwave85) by Jacqueline Nolis, [One Dark Pro](https://github.com/johnnybarrels/rstudio-one-dark-pro-theme), [Kiss](https://github.com/rileytwo/kiss) by Riley Roach, and [Pebble-Safe](https://github.com/DesiQuintans/Pebble-safe) by Desi Quintans. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 RStudio and Positron are trademarks of Posit Software, PBC.

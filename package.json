@@ -966,6 +966,31 @@
         "label": "benharrap Whiteout",
         "uiTheme": "vs",
         "path": "./themes/community-benharrap-whiteout.json"
+      },
+      {
+        "label": "Synthwave85",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-synthwave85.json"
+      },
+      {
+        "label": "One Dark Pro (RStudio)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-one-dark-pro-rstudio.json"
+      },
+      {
+        "label": "Kiss (RStudio)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-kiss-rstudio.json"
+      },
+      {
+        "label": "Pebble-Safe Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/community-pebble-safe-dark.json"
+      },
+      {
+        "label": "Pebble-Safe Light",
+        "uiTheme": "vs",
+        "path": "./themes/community-pebble-safe-light.json"
       }
     ]
   },

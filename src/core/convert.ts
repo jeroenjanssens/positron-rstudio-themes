@@ -26,6 +26,7 @@ import {
   parseCss,
   parseSelector,
   readMetadata,
+  splitTopLevel,
   type Compound,
   type Declaration,
   type ParsedSelector,
@@ -276,6 +277,19 @@ class Stylesheet {
     const style: TokenStyle = {};
     const color = declarations.get("color")?.value;
     if (color) style.color = findColor(color);
+    // Some themes (Synthwave85) give nearly white text a colored glow
+    // (text-shadow), which VS Code can't show; keep the glow's color as a tint
+    const shadow = declarations.get("text-shadow")?.value;
+    // Chroma: how colorful (0 = gray, 1 = pure color); unlike HSL
+    // saturation, it's low for near-whites like #f4eee4
+    const chroma = (c: Rgba) => (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255;
+    if (style.color && shadow && chroma(style.color) < 0.15) {
+      const glows = splitTopLevel(shadow, ",")
+        .map((s) => findColor(s))
+        .filter((c): c is Rgba => !!c && c.a >= 0.3 && chroma(c) >= 0.5);
+      const glow = glows.sort((a, b) => chroma(b) - chroma(a))[0];
+      if (glow) style.color = { ...mix(style.color, { ...glow, a: 1 }, 0.45), a: style.color.a };
+    }
     const fontStyle: string[] = [];
     const italic = declarations.get("font-style")?.value;
     const weight = declarations.get("font-weight")?.value;

@@ -208,6 +208,14 @@ describe("convertRsTheme", () => {
     expect(resolveStyle(theme, ["source.r", "keyword.operator"]).foreground).toBe("#eeeeee");
   });
 
+  it("keeps the color of a glow around nearly white text", () => {
+    const css = ".ace_editor { background: #262335; color: #fff } .ace_keyword { color: #f4eee4; text-shadow: 0 0 2px #393a33, 0 0 8px #f39f0575 } .ace_string { color: #ff8b39; text-shadow: 0 0 8px #00ffff }";
+    // Tinted towards the orange glow (but not the dark shadow)
+    expect(aceTokenForeground(css, "keyword")).toBe("#f4ca80");
+    // Colored text keeps its color
+    expect(aceTokenForeground(css, "string")).toBe("#ff8b39");
+  });
+
   it("copes with missing pieces", () => {
     const minimal = convertRsTheme(".ace_keyword { color: blue }");
     expect(minimal.name).toBe("Converted RStudio Theme");
