@@ -13,7 +13,7 @@ website:
   repo-url: https://github.com/jeroenjanssens/positron-rstudio-themes
   repo-subdir: site
   repo-actions: [edit, issue]
-  favicon: images/favicon.png
+  favicon: images/icon.png
   image: images/theme-stripes.png
   open-graph: true
   twitter-card:

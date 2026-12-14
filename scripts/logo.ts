@@ -10,7 +10,7 @@
 // theme's most colorful syntax color that reads well on that surface (or the
 // surface's own text color): every stripe looks like a bit of that theme.
 //
-//   npm run logo   (images/logo.svg, images/logo.png, and images/favicon.png)
+//   npm run logo   (images/logo.svg, images/logo.png, and images/icon.png)
 //
 // The text is outlined (Source Sans 3 Bold, vendor/fonts/), so the logo
 // looks the same whatever fonts a computer has.
@@ -25,9 +25,10 @@ const ROOT = resolve(import.meta.dirname, "..");
 const FONT = join(ROOT, "vendor/fonts/SourceSans3-Bold.ttf");
 const SVG_OUT = join(ROOT, "images/logo.svg");
 const PNG_OUT = join(ROOT, "images/logo.png");
-/** The website's favicon: the logo in a square, as browsers want */
-const FAVICON_OUT = join(ROOT, "images/favicon.png");
-const FAVICON_SIZE = 256;
+/** The extension's icon and the website's favicon: the logo in a square, as
+ *  extension galleries and browsers want */
+const ICON_OUT = join(ROOT, "images/icon.png");
+const ICON_SIZE = 256;
 /** The PNG's scale: 2 × 240 × 278 */
 const PNG_SCALE = 2;
 
@@ -208,6 +209,6 @@ const square = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${round((W - H)
 
 writeFileSync(SVG_OUT, svg);
 await sharp(Buffer.from(svg), { density: 72 * PNG_SCALE }).png().toFile(PNG_OUT);
-await sharp(Buffer.from(square), { density: (72 * FAVICON_SIZE) / H }).resize(FAVICON_SIZE, FAVICON_SIZE).png().toFile(FAVICON_OUT);
-console.log(`Wrote ${SVG_OUT}, ${FAVICON_OUT}, and ${PNG_OUT} (${Math.round(W * PNG_SCALE)} × ${H * PNG_SCALE}): ${themes.length} stripes of ${STRIPE_PX} px, ${count} light and ${count} dark themes of the ${all.length}`);
+await sharp(Buffer.from(square), { density: (72 * ICON_SIZE) / H }).resize(ICON_SIZE, ICON_SIZE).png().toFile(ICON_OUT);
+console.log(`Wrote ${SVG_OUT}, ${ICON_OUT}, and ${PNG_OUT} (${Math.round(W * PNG_SCALE)} × ${H * PNG_SCALE}): ${themes.length} stripes of ${STRIPE_PX} px, ${count} light and ${count} dark themes of the ${all.length}`);
 for (const t of themes) console.log(`  ${t.background} ${t[TEXT]} ${t.label} (${t.surface})`);
