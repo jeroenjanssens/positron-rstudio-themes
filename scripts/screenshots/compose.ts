@@ -6,7 +6,8 @@
 //   npm run screenshots:compose [-- --layout diagonal|bands|tiles] [--out <file>]
 //
 // bands:    horizontal bands of 5 pt, top to bottom
-// diagonal: 45° stripes, from the top left to the bottom right (the default)
+// diagonal: stripes at 30°, like the logo's (scripts/logo.ts), from the top
+//           left to the bottom right (the default)
 // tiles:    a 19 × 10 grid, filled diagonally from the top left (181 is prime,
 //           so some themes get two tiles)
 
@@ -59,8 +60,12 @@ function regions(): Uint16Array {
     }
     for (let y = 0; y < height; y++) map.fill(Math.floor(y / band), y * width, (y + 1) * width);
   } else if (layout === "diagonal") {
+    // Stripes go across the direction (cos 60°, sin 60°), so they slope 30°,
+    // parallel to the logo's bottom right edge
+    const [nx, ny] = [Math.cos(Math.PI / 3), Math.sin(Math.PI / 3)];
+    const end = width * nx + height * ny;
     for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) map[y * width + x] = Math.floor(((x + y) / (width + height)) * n);
+      for (let x = 0; x < width; x++) map[y * width + x] = Math.min(n - 1, Math.floor(((x * nx + y * ny) / end) * n));
     }
   } else {
     const cols = 19;

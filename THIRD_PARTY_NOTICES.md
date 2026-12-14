@@ -308,3 +308,11 @@ The website's previews of Positron use Codicons
 Corporation. The icons are licensed under the Creative Commons Attribution 4.0
 International license (https://creativecommons.org/licenses/by/4.0/) and the
 code under the MIT License. Neither is part of the extension.
+
+## Logo
+
+The logo's text (`images/logo.svg`, `images/logo.png`, made by `scripts/logo.ts`)
+is set in Source Sans 3 (https://github.com/adobe-fonts/source-sans), Copyright
+2010-2024 Adobe, licensed under the SIL Open Font License 1.1
+(`vendor/fonts/SourceSans3-LICENSE.md`). The logo has the text as outlines;
+the font file is only used to make it and isn't part of the extension.

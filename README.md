@@ -1,4 +1,4 @@
-# RStudio Themes for Positron
+# RStudio Themes for Positron <img src="images/logo.png" align="right" height="138" alt="RStudio Themes for Positron logo" />
 
 Switching from RStudio to [Positron](https://positron.posit.co)? Bring your theme along.
 

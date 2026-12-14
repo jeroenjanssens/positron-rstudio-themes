@@ -100,10 +100,16 @@ kbd {
 
 // ---- Home ---------------------------------------------------------------------
 
+// The title is in the hero, next to the logo (see index.qmd)
+.home #title-block-header {
+  display: none;
+}
+
 .hero-section {
   margin: 1.5rem 0 2.5rem;
 
   h1 {
+    margin-top: 0;
     font-size: 2.6rem;
     font-weight: 700;
     letter-spacing: -0.01em;
@@ -120,6 +126,27 @@ kbd {
     gap: 0.75rem;
     flex-wrap: wrap;
     margin: 1.5rem 0 2rem;
+  }
+
+  // The title and buttons, with the logo on the right, as on tidyverse sites
+  .hero-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .hero-logo {
+    flex: none;
+    width: 170px;
+    height: auto;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (max-width: 767.98px) {
+    .hero-logo {
+      display: none;
+    }
   }
 }
 

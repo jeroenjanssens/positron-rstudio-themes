@@ -2,6 +2,10 @@
 pagetitle: "RStudio Themes for Positron"
 description: "Use your RStudio theme in Positron. All of RStudio's editor themes and rsthemes, plus a converter for your own .rstheme files."
 toc: false
+# With a title, Quarto keeps the heading below where it is, next to the logo, instead
+# of moving it into a title block above; the home class hides that block
+title: "RStudio Themes for Positron"
+body-classes: home
 page-layout: full
 repo-actions: false
 include-after-body:
@@ -11,6 +15,10 @@ include-after-body:
 
 ::: {.hero-section}
 
+::: {.hero-intro}
+
+::: {.hero-text}
+
 # RStudio Themes for Positron {.unnumbered .unlisted}
 
 [Switching from RStudio? Bring your theme along: a Positron extension with RStudio's editor themes and [rsthemes](https://www.garrickadenbuie.com/project/rsthemes/), plus a converter for any other `.rstheme` file.]{.lede}
@@ -19,6 +27,14 @@ include-after-body:
 [Install the extension](installation.qmd){.btn .btn-primary .btn-lg}
 [Browse {{< var count.total >}} themes](themes.qmd){.btn .btn-outline-primary .btn-lg}
 [Convert your own](converter.qmd){.btn .btn-outline-secondary .btn-lg}
+:::
+
+:::
+
+```{=html}
+<img class="hero-logo" src="images/logo.svg" width="241" height="278" alt="The logo: a hexagon with diagonal stripes in the colors of the themes, light at the top left and dark at the bottom right, and the words RStudio themes for Positron">
+```
+
 :::
 
 ![](images/theme-stripes.png){.hero width="3200" height="1810" fig-alt="Positron with all {{< var count.total >}} themes, one diagonal stripe per theme, from the lightest at the top left to the darkest at the bottom right"}

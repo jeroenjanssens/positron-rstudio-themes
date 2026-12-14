@@ -42,7 +42,8 @@ if (want("site")) {
   await mkdir("site/assets/codicons", { recursive: true });
   for (const file of ["codicon.css", "codicon.ttf"]) await cp(`node_modules/@vscode/codicons/dist/${file}`, `site/assets/codicons/${file}`);
   await cp("themes", "site/data/themes", { recursive: true });
-  await cp("vendor", "site/data/rstheme", { recursive: true });
+  // The themes' sources, without the logo's font (scripts/logo.ts)
+  await cp("vendor", "site/data/rstheme", { recursive: true, filter: (src) => !src.startsWith("vendor/fonts") });
   await cp("src/generated/catalog.json", "site/data/catalog.json");
   await cp("src/generated/explore.json", "site/data/explore.json");
   const options = {

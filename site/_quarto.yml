@@ -13,7 +13,7 @@ website:
   repo-url: https://github.com/jeroenjanssens/positron-rstudio-themes
   repo-subdir: site
   repo-actions: [edit, issue]
-  favicon: images/icon.png
+  favicon: images/favicon.png
   image: images/theme-stripes.png
   open-graph: true
   twitter-card:
@@ -24,7 +24,8 @@ website:
   page-navigation: false
   back-to-top-navigation: false
   navbar:
-    logo: images/icon.png
+    logo: images/logo.svg
+    logo-alt: "RStudio Themes for Positron logo"
     left:
       - href: index.qmd
         text: Home
