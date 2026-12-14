@@ -51,7 +51,8 @@ function saveIcons() {
       icon.file = file;
     }
   }
-  writeFileSync(join(ROOT, "src/site/preview/rstudio-icons.json"), JSON.stringify(icons, null, 1) + "\n");
+  // Light first, whichever was measured first, so the file only changes when the icons do
+  writeFileSync(join(ROOT, "src/site/preview/rstudio-icons.json"), JSON.stringify({ light: icons.light, dark: icons.dark }, null, 1) + "\n");
 }
 const DIR = "/tmp/previews-rstudio";
 const PORT = 9333;
