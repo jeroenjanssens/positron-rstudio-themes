@@ -3,7 +3,7 @@
 //   npm run screenshots:capture [-- --only <label>] [--resume] [--no-build] [--keep] [--debug]
 //
 // Builds the VSIX, installs it (and Quarto) into a throwaway Positron profile,
-// opens demo.qmd with R running, and saves one PNG per theme to screenshots/.
+// opens the previews' sample (src/core/sample.qmd) with R running, and saves one PNG per theme to screenshots/.
 // Leave the window alone while it runs: it needs to stay focused. With --keep,
 // Positron stays open afterwards (quit with Ctrl+C).
 
@@ -12,9 +12,9 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { _electron, type ElectronApplication, type Page } from "playwright-core";
+import { SAMPLE_FILE } from "../../src/core/sample.ts";
 import { editorBackground, HEIGHT, OUT, pkg, ROOT, screenshotPath, type Theme, themes as allThemes, WIDTH } from "./config.ts";
 
-const HERE = join(ROOT, "scripts/screenshots");
 const POSITRON = process.env.POSITRON_APP ?? "/Applications/Positron.app";
 const ELECTRON = join(POSITRON, "Contents/MacOS/Positron");
 const CLI = join(POSITRON, "Contents/Resources/app/bin/code");
@@ -48,8 +48,8 @@ const KEYS = {
   reveal: "Control+Alt+Shift+F9",
   closePanels: "Control+Alt+Shift+F10",
 };
-const CURSOR_LINE = 8; // 1-based line the cursor rests on (an empty line)
-const EDITOR_HEIGHT = 633; // points, enough for all of demo.qmd
+const CURSOR_LINE = 4; // 1-based line the cursor rests on (an empty line)
+const EDITOR_HEIGHT = 545; // points, enough for all of the sample
 const TOP_LINE = 1; // 1-based line shown at the top of the editor
 
 const settings = (theme: string) => ({
@@ -76,6 +76,10 @@ const settings = (theme: string) => ({
   "console.showResourceMonitor": false,
   "positron.r.diagnostics.enabled": false,
   "problems.decorations.enabled": false,
+  // Nor for the Python in the sample (`re` isn't imported)
+  "quarto.cells.diagnostics.enabled": false,
+  "ruff.lint.enable": false,
+  "python.pyrefly.disableTypeErrors": true,
   "editor.fontFamily": "Menlo, Monaco, 'Courier New', monospace",
   "editor.fontSize": 12,
   "editor.lineHeight": 18,
@@ -107,14 +111,14 @@ const keybindings = [
 ].map(([key, command, args]) => ({ key: (key as string).toLowerCase().replace("control", "ctrl"), command, ...(args ? { args } : {}) }));
 
 // Drawn once, so the Plots pane has (deterministic) content.
-const PLOT_CODE = 'plot(body_mass ~ flipper_len, data = penguins, col = species, pch = 19, main = "Palmer penguins")';
+const PLOT_CODE = 'plot(mpg ~ hp, data = mtcars, col = factor(cyl), pch = 19, main = "Fuel economy")';
 // Run in a cleared console for every theme: Positron keeps the colors of
 // earlier console input when the theme changes, so it has to be run anew.
 const CONSOLE_CODE = [
-  "fit <- lm(body_mass ~ flipper_len + species, data = penguins)",
+  "fit <- lm(mpg ~ hp + factor(cyl), data = mtcars)",
   "round(coef(fit), 2)",
 ];
-const CONSOLE_DONE = "speciesGentoo"; // in the output of the last line
+const CONSOLE_DONE = "factor(cyl)8"; // in the output of the last line
 
 // ---- Setup ------------------------------------------------------------------
 
@@ -130,14 +134,14 @@ function prepareProfile(): { dir: string; workspace: string } {
   const dir = PROFILE;
   rmSync(dir, { recursive: true, force: true });
   const user = join(dir, "user");
-  const workspace = join(dir, "penguins");
+  const workspace = join(dir, "fuel-economy");
   mkdirSync(join(user, "User"), { recursive: true });
   mkdirSync(workspace, { recursive: true });
   writeFileSync(join(user, "User/settings.json"), JSON.stringify(settings(themes[0].label), null, 2));
   writeFileSync(join(user, "User/keybindings.json"), JSON.stringify(keybindings, null, 2));
-  copyFileSync(join(HERE, "demo.qmd"), join(workspace, "demo.qmd"));
+  copyFileSync(join(ROOT, "src/core/sample.qmd"), join(workspace, SAMPLE_FILE));
   writeFileSync(join(workspace, "_quarto.yml"), "project:\n  type: default\n");
-  writeFileSync(join(workspace, "README.md"), "# Penguins\n");
+  writeFileSync(join(workspace, "README.md"), "# Fuel economy\n");
 
   const base = [`--user-data-dir=${user}`, `--extensions-dir=${join(dir, "extensions")}`];
   sh(CLI, [...base, "--install-extension", vsix, "--install-extension", QUARTO]);
@@ -152,7 +156,7 @@ async function launch(dir: string, workspace: string) {
     cwd: dir, // some extensions write logs to the working directory
     args: [
       workspace,
-      join(workspace, "demo.qmd"),
+      join(workspace, SAMPLE_FILE),
       `--user-data-dir=${join(dir, "user")}`,
       `--extensions-dir=${join(dir, "extensions")}`,
       "--skip-welcome",
@@ -179,7 +183,7 @@ async function launch(dir: string, workspace: string) {
   await focusWindow(app, page);
   // Quarto is active once it shows its version in the status bar
   await page.locator(".statusbar-item", { hasText: /^Quarto: / }).waitFor({ timeout: 60_000 });
-  await page.locator(".monaco-editor .view-line", { hasText: "Palmer *penguins*" }).first().waitFor();
+  await page.locator(".monaco-editor .view-line", { hasText: "Fuel economy" }).first().waitFor();
   // R is ready once the console has an input line
   await page.locator(".console-instance .console-input .view-line").first().waitFor({ timeout: 60_000 });
   return { app, page };

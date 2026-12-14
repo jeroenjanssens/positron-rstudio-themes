@@ -26,11 +26,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.11.9
       - run: npm ci
       - run: npm run build:themes && npm run build:explore && npm run build:site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site-dist
+          path: site/_site
       - id: deployment
         uses: actions/deploy-pages@v4

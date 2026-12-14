@@ -1,106 +1,57 @@
-// Tokenize the sample with Positron's actual R grammar and check that every
-// bundled theme colors each token the way RStudio does.
+// The sample's tokens come from the real apps (src/core/sample-tokens.json,
+// made by scripts/sample.ts): Positron's grammars and RStudio's Ace. Check that
+// every bundled theme colors the sample's R code in Positron the way RStudio
+// colors the same text.
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import * as oniguruma from "vscode-oniguruma";
-import * as textmate from "vscode-textmate";
 import catalog from "../src/generated/catalog.json";
-import { convertRsTheme, type ColorTheme } from "../src/core/convert.ts";
-import { SAMPLE } from "../src/core/sample.ts";
+import { aceTypeForScopes, convertRsTheme, type ColorTheme } from "../src/core/convert.ts";
+import { POSITRON_SAMPLE, RSTUDIO_SAMPLE, SAMPLE_LINES } from "../src/core/sample.ts";
 import { resolveStyle } from "../src/core/textmate.ts";
 import { aceStyle } from "./helpers.ts";
 
-const GRAMMAR_URL =
-  "https://raw.githubusercontent.com/posit-dev/positron/main/extensions/positron-r/syntaxes/r.tmGrammar.gen.json";
-const CACHE = join(import.meta.dirname, ".cache");
-
-async function loadGrammarJson(): Promise<string | undefined> {
-  const path = join(CACHE, "r.tmGrammar.gen.json");
-  try {
-    return await readFile(path, "utf8");
-  } catch {
-    try {
-      const res = await fetch(GRAMMAR_URL);
-      if (!res.ok) return undefined;
-      const text = await res.text();
-      await mkdir(CACHE, { recursive: true });
-      await writeFile(path, text);
-      return text;
-    } catch {
-      return undefined;
-    }
-  }
-}
-
-async function tokenizeSample() {
-  const json = await loadGrammarJson();
-  if (!json) return undefined;
-  const require = createRequire(import.meta.url);
-  const wasm = await readFile(require.resolve("vscode-oniguruma/release/onig.wasm"));
-  await oniguruma.loadWASM(wasm.buffer as ArrayBuffer);
-  const registry = new textmate.Registry({
-    onigLib: Promise.resolve({
-      createOnigScanner: (patterns) => new oniguruma.OnigScanner(patterns),
-      createOnigString: (s) => new oniguruma.OnigString(s),
-    }),
-    loadGrammar: async (scope) => (scope === "source.r" ? textmate.parseRawGrammar(json, "r.json") : null),
+/** The R cell's tokens in Positron, each with the Ace type RStudio gives the same text */
+const rTokens = POSITRON_SAMPLE.flatMap((line, row) => {
+  let col = 0;
+  return line.flatMap((token) => {
+    const start = col + Math.max(0, token.text.search(/\S/));
+    col += token.text.length;
+    if (!token.scopes.includes("meta.embedded.block.r") || !token.text.trim()) return [];
+    // The chunk options (`#|`) are YAML to both apps, but RStudio colors them as a doc comment
+    if (SAMPLE_LINES[row].startsWith("#|")) return [];
+    let at = 0;
+    const ace = RSTUDIO_SAMPLE[row].find((t) => (at += t.text.length) > start)!.ace;
+    return [{ ...token, ace, row }];
   });
-  const grammar = (await registry.loadGrammar("source.r"))!;
-  let state = textmate.INITIAL;
-  return SAMPLE.map((line) => {
-    const text = line.map((t) => t.text).join("");
-    const result = grammar.tokenizeLine(text, state);
-    state = result.ruleStack;
-    // Map each sample token to the grammar's scopes at its first character
-    let offset = 0;
-    return line.map((token) => {
-      // Use the scopes at the first non-space character
-      const start = offset + Math.max(0, token.text.search(/\S/));
-      offset += token.text.length;
-      const tm = result.tokens.find((t) => t.startIndex <= start && start < t.endIndex)!;
-      return { ...token, grammarScopes: tm.scopes };
-    });
-  });
-}
+});
 
-const tokenized = await tokenizeSample();
-
-describe.skipIf(!tokenized)("Positron's R grammar", () => {
-  it("produces the scopes the sample assumes", () => {
-    for (const line of tokenized!) {
-      for (const token of line) {
-        // Positron scopes commas like any operator, so a theme that styles
-        // punctuation separately (iPlastic) can't be followed
-        if (!token.text.trim() || token.text === ",") continue;
-        // The sample's scopes are a simplified version of the real ones:
-        // each one must appear in the real scope stack, in order
-        const real = token.grammarScopes;
-        let i = 0;
-        for (const scope of token.scopes) {
-          while (i < real.length && real[i] !== scope && !real[i].startsWith(scope + ".")) i++;
-          expect(i, `${token.text}: ${token.scopes.join(" ")} vs ${real.join(" ")}`).toBeLessThan(real.length);
-        }
-      }
-    }
+describe("the sample", () => {
+  it("has the same text for both apps", () => {
+    const text = (lines: { text: string }[][]) => lines.map((l) => l.map((t) => t.text).join(""));
+    expect(text(POSITRON_SAMPLE)).toEqual(SAMPLE_LINES);
+    expect(text(RSTUDIO_SAMPLE)).toEqual(SAMPLE_LINES);
   });
 
+  it("has R code", () => expect(rTokens.length).toBeGreaterThan(20));
+});
+
+describe("Positron's colors for R code", () => {
   const themes = catalog as { label: string; file: string }[];
-  it.each(themes.map((t) => [t.label, t.file]))("%s colors R with the theme's colors", async (_, file) => {
+  it.each(themes.map((t) => [t.label, t.file]))("%s colors R like RStudio", async (_, file) => {
     const css = await readFile(join(import.meta.dirname, "..", "vendor", file), "utf8");
     const theme: ColorTheme = convertRsTheme(css).theme;
     const mismatches: string[] = [];
-    for (const line of tokenized!) {
-      for (const token of line) {
-        // Positron scopes commas like any operator, so a theme that styles
-        // punctuation separately (iPlastic) can't be followed
-        if (!token.text.trim() || token.text === ",") continue;
-        const expected = aceStyle(css, token.ace);
-        const actual = resolveStyle(theme, token.grammarScopes).foreground;
-        if (expected !== actual) mismatches.push(`${JSON.stringify(token.text)} (${token.ace}): expected ${expected}, got ${actual}`);
-      }
+    for (const token of rTokens) {
+      // Positron scopes commas like any operator, so a theme that styles
+      // punctuation separately (iPlastic) can't be followed
+      if (token.text.trim() === ",") continue;
+      // RStudio can't color parameters (main =, log =), Positron does, with the theme's color for them
+      const mapped = aceTypeForScopes(token.scopes);
+      const expected = mapped.startsWith("variable.parameter") ? aceStyle(css, mapped) : aceStyle(css, token.ace);
+      const actual = resolveStyle(theme, token.scopes).foreground;
+      if (expected !== actual) mismatches.push(`line ${token.row + 1} ${JSON.stringify(token.text)} (${token.ace}): expected ${expected}, got ${actual}`);
     }
     expect(mismatches).toEqual([]);
   });

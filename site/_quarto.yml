@@ -1,0 +1,71 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - assets/**
+    - data/**
+    - images/**
+
+website:
+  title: "RStudio Themes for Positron"
+  description: "Use your RStudio theme in Positron. All of RStudio's editor themes and rsthemes, plus a converter for your own .rstheme files."
+  site-url: https://positron-rstudio-themes.jeroenjanssens.com
+  repo-url: https://github.com/jeroenjanssens/positron-rstudio-themes
+  repo-subdir: site
+  repo-actions: [edit, issue]
+  favicon: images/icon.png
+  image: images/theme-stripes.png
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
+  search:
+    location: navbar
+    type: overlay
+  page-navigation: false
+  back-to-top-navigation: false
+  navbar:
+    logo: images/icon.png
+    left:
+      - href: index.qmd
+        text: Home
+      - href: installation.qmd
+        text: Installation
+      - href: themes.qmd
+        text: Browse Themes
+      - href: converter.qmd
+        text: Online Converter
+      - href: editor.qmd
+        text: Theme Editor
+      - text: More
+        menu:
+          - href: how-it-works.qmd
+            text: How It Works
+          - href: faq.qmd
+            text: FAQ
+          - href: changelog.qmd
+            text: Changelog
+          - href: acknowledgments.qmd
+            text: Acknowledgments
+    right:
+      - icon: github
+        href: https://github.com/jeroenjanssens/positron-rstudio-themes
+        aria-label: Source on GitHub
+  page-footer:
+    left: |
+      Made by [Jeroen Janssens](https://jeroenjanssens.com).
+      [Source on GitHub](https://github.com/jeroenjanssens/positron-rstudio-themes).
+    right: |
+      RStudio and Positron are trademarks of Posit Software, PBC.
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles/light.scss, styles/site.scss]
+      dark: [cosmo, styles/dark.scss, styles/site.scss]
+    respect-user-color-scheme: true
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="/assets/codicons/codicon.css">
+    toc: true
+    link-external-newwindow: false
+    anchor-sections: true

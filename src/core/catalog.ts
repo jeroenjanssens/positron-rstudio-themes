@@ -29,3 +29,8 @@ export function bundledLabel(rsName: string, source: ThemeSource): string {
 
 /** RStudio's default when `editor_theme` isn't set. */
 export const RSTUDIO_DEFAULT_THEME = "Textmate (default)";
+
+/** URL slug of a bundled theme's page on the website, e.g. "rstudio-cobalt" */
+export function themeSlug(entry: { path: string }): string {
+  return entry.path.replace(/^themes\//, "").replace(/\.json$/, "");
+}

@@ -1039,18 +1039,27 @@
   "scripts": {
     "fetch-themes": "tsx scripts/fetch-themes.ts",
     "build:themes": "tsx scripts/build-themes.ts",
+    "build:explore": "tsx scripts/build-explore.ts",
     "build:extension": "node scripts/build.js extension",
-    "build:site": "node scripts/build.js site",
-    "build": "npm run build:themes && npm run build:explore && node scripts/build.js",
-    "watch:site": "node scripts/build.js site --serve",
+    "build:site": "node scripts/prepare-site.js && quarto render site",
+    "build": "npm run build:themes && npm run build:explore && node scripts/build.js extension",
+    "dev:site": "node scripts/prepare-site.js --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "package": "npm run build && vsce package --no-dependencies",
     "vscode:prepublish": "npm run build",
-    "build:explore": "tsx scripts/build-explore.ts",
     "screenshots:capture": "tsx scripts/screenshots/capture.ts",
     "screenshots:compose": "tsx scripts/screenshots/compose.ts",
-    "screenshots": "npm run screenshots:capture && npm run screenshots:compose"
+    "screenshots": "npm run screenshots:capture && npm run screenshots:compose",
+    "previews:rstudio": "tsx scripts/previews/rstudio.ts",
+    "previews:positron": "tsx scripts/previews/positron.ts",
+    "previews:mocks": "tsx scripts/previews/mocks.ts",
+    "previews:compose": "tsx scripts/previews/compose.ts",
+    "previews": "npm run previews:rstudio && npm run previews:positron && npm run previews:mocks && npm run previews:compose",
+    "previews:check": "tsx scripts/previews/check.ts",
+    "previews:colors": "tsx scripts/previews/colors.ts",
+    "previews:icons": "tsx scripts/previews/icons.ts",
+    "sample": "tsx scripts/sample.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4"
@@ -1058,6 +1067,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/vscode": "1.90.0",
+    "@vscode/codicons": "^0.0.46-24",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.0",

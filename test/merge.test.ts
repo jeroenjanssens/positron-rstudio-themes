@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import * as tm from "vscode-textmate";
 import catalog from "../src/generated/catalog.json";
 import { convertRsTheme, mergeTokenColors, type TokenColor } from "../src/core/convert.ts";
-import { SAMPLE } from "../src/core/sample.ts";
+import { POSITRON_SAMPLE } from "../src/core/sample.ts";
 
 interface ScopeStack {
   scopeName: string;
@@ -42,7 +42,7 @@ const ROOTS = [
 
 /** Scope stacks that exercise every selector, in many contexts. */
 function stacksFor(rules: TokenColor[]): string[][] {
-  const stacks: string[][] = SAMPLE.flat().map((t) => t.scopes);
+  const stacks: string[][] = POSITRON_SAMPLE.flat().map((t) => t.scopes);
   for (const rule of rules) {
     if (rule.scope === undefined) continue;
     for (const selector of Array.isArray(rule.scope) ? rule.scope : rule.scope.split(",")) {

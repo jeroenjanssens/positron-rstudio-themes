@@ -102,7 +102,8 @@ const QMD: [string, string][][] = [
   [["# options", "comment"]],
   [["---", "text"]],
   [],
-  [["## Cars with ", "markup.heading.2"], ["*good*", "markup.heading.2"]],
+  // As RStudio tokenizes a heading: the ## and the words apart, italic as italic
+  [["## ", "markup.heading.2"], ["Cars with ", "heading"], ["*good*", "constant.language.boolean.text"]],
   [],
   [["Some ", "text"], ["**bold**", "constant.numeric.text"], [" and ", "text"], ["_italic_", "constant.language.boolean.text"], [" text with ", "text"], ["`inline code`", "support.function"], [".", "text"]],
   [["See ", "text"], ["[", "text"], ["the docs", "constant"], ["]", "text"], ["(", "text"], ["https://quarto.org", "markup.href"], [")", "text"]],

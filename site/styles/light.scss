@@ -1,0 +1,26 @@
+/*-- scss:defaults --*/
+// Cosmo, with buttons and the navigation bar that meet WCAG AA: white on
+// primary 5.1:1, secondary on white 4.7:1 (Cosmo's are 4.0:1 and a near-black gray)
+
+$primary: #2f6fba;
+$secondary: #6c757d;
+
+// Menus: a hovered item in a light blue-gray, with dark text
+$dropdown-link-color: #212529;
+$dropdown-link-hover-color: #16191d;
+$dropdown-link-hover-bg: #e8eef6;
+$dropdown-link-active-color: #ffffff;
+$dropdown-link-active-bg: $primary;
+
+// Labels like the theme editor's: soft colors, dark text (all 7:1 or more)
+$rt-badge: (
+  ok: (#dcf5e3, #0f5a26),
+  warn: (#fff0c2, #6b4300),
+  info: (#dbe9fb, #0b4a91),
+  muted: (#e9ecef, #3d444b),
+);
+
+// Secondary (outline) buttons, filled in a light blue-gray; see site.scss
+$rt-secondary-bg: #eef2f7;
+$rt-secondary-border: #c3cdd9;
+$rt-secondary-hover-bg: #e1e8f1;

@@ -1,0 +1,55 @@
+---
+title: "Installation"
+description: "Install RStudio Themes for Positron, switch to your RStudio theme, and learn the commands."
+---
+
+## Install the extension
+
+In [Positron](https://positron.posit.co), open the **Extensions** view (<kbd>⇧⌘X</kbd> on macOS, <kbd>Ctrl+Shift+X</kbd> on Windows and Linux), search for **RStudio Themes for Positron**, and click **Install**. The extension comes from [Open VSX](https://open-vsx.org/extension/jeroenjanssens/positron-rstudio-themes), Positron's extension marketplace.
+
+::: {.callout-tip}
+## Installing without the marketplace
+
+Download the `.vsix` file from the [latest release on GitHub](https://github.com/jeroenjanssens/positron-rstudio-themes/releases/latest), then run **Extensions: Install from VSIX...** from the Command Palette and choose the file.
+:::
+
+## Switch to your RStudio theme
+
+Open the Command Palette (<kbd>⇧⌘P</kbd> or <kbd>Ctrl+Shift+P</kbd>) and run **RStudio Themes: Use My RStudio Theme**. The extension reads RStudio's settings on your computer and switches Positron to the same theme. If you use a theme that isn't included, for example one you added to RStudio yourself, the extension converts it from RStudio's themes folder.
+
+To try other themes, run **RStudio Themes: Browse RStudio Themes...**. Use the arrow keys to preview them, <kbd>Enter</kbd> to keep one, and <kbd>Esc</kbd> to go back to the theme you had. Or [browse them here](themes.qmd), with a map that puts similar themes close together.
+
+The included themes are named after where they come from: **RStudio Cobalt**, **rsthemes One Dark**, **rsthemes base16 Ocean**, **Catppuccin Mocha (RStudio)**, **rscodeio**, and so on. Type "RStudio", "rsthemes", "Catppuccin", "rscentheme", or "benharrap" in Positron's color theme picker (**Preferences: Color Theme**) to see them.
+
+## Commands
+
+All commands are in the Command Palette, under **RStudio Themes**.
+
+{{< include _generated/commands.md >}}
+
+: {tbl-colwidths="[38,47,15]"}
+
+**Next**, **Previous**, and **Random RStudio Theme** show which theme you're on in the status bar. If Positron follows your system's light or dark mode (`window.autoDetectColorScheme`), they stay with themes of the current kind.
+
+### Shortcuts on Windows and Linux
+
+The shortcuts for cycling through themes are only set on macOS, where <kbd>⌃⌥⌘</kbd> is free. On Windows and Linux, run **Preferences: Open Keyboard Shortcuts**, search for "RStudio Themes", and assign your own, or add them to `keybindings.json`:
+
+```json
+[
+  { "key": "ctrl+alt+]", "command": "positronRstudioThemes.nextTheme" },
+  { "key": "ctrl+alt+[", "command": "positronRstudioThemes.previousTheme" }
+]
+```
+
+## Quarto and R Markdown chunks
+
+RStudio gives code chunks their own background color. The Quarto extension can do the same with the setting `"quarto.cells.background.color": "useTheme"`; the extension offers to turn it on once. You can also set it yourself in your `settings.json`.
+
+## Converted themes
+
+A theme you convert becomes a small extension of its own, called "*theme name* (RStudio theme)". It appears in the color theme picker like any other theme. To remove one, uninstall it from the **Extensions** view.
+
+## Uninstalling
+
+Uninstall **RStudio Themes for Positron** from the **Extensions** view. If you were using one of its themes, Positron switches back to its default theme. Themes you converted stay installed until you uninstall them too.

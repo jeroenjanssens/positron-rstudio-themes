@@ -1,0 +1,70 @@
+---
+pagetitle: "RStudio Themes for Positron"
+description: "Use your RStudio theme in Positron. All of RStudio's editor themes and rsthemes, plus a converter for your own .rstheme files."
+toc: false
+page-layout: full
+repo-actions: false
+include-after-body:
+  text: |
+    <script type="module" src="/assets/home.js"></script>
+---
+
+::: {.hero-section}
+
+# RStudio Themes for Positron {.unnumbered .unlisted}
+
+[Switching from RStudio? Bring your theme along: a Positron extension with RStudio's editor themes and [rsthemes](https://www.garrickadenbuie.com/project/rsthemes/), plus a converter for any other `.rstheme` file.]{.lede}
+
+::: {.hero-actions}
+[Install the extension](installation.qmd){.btn .btn-primary .btn-lg}
+[Browse {{< var count.total >}} themes](themes.qmd){.btn .btn-outline-primary .btn-lg}
+[Convert your own](converter.qmd){.btn .btn-outline-secondary .btn-lg}
+:::
+
+![](images/theme-stripes.png){.hero width="3200" height="1810" fig-alt="Positron with all {{< var count.total >}} themes, one diagonal stripe per theme, from the lightest at the top left to the darkest at the bottom right"}
+
+:::
+
+```{=html}
+<ul class="features" aria-label="Features">
+  <li>
+    <h3>Every RStudio theme</h3>
+    <p>All {{< var count.rstudio >}} themes that come with RStudio, all {{< var count.rsthemes >}} from rsthemes, and {{< var count.community >}} popular community themes, in Positron's theme picker.</p>
+  </li>
+  <li>
+    <h3>Your colors, everywhere</h3>
+    <p>The theme's own colors, in the editor and also in the console, sidebar, tabs, and the rest of Positron.</p>
+  </li>
+  <li>
+    <h3>One command to switch</h3>
+    <p><em>Use My RStudio Theme</em> reads your RStudio settings and switches Positron to the same theme.</p>
+  </li>
+  <li>
+    <h3>More than RStudio can show</h3>
+    <p>Function calls, parameters, rainbow parentheses, and code inside strings like <code>f"{x}"</code> and <code>`${x}`</code>, all in the theme's colors.</p>
+  </li>
+  <li>
+    <h3>R, Python, Quarto, and more</h3>
+    <p>Carefully matched for R, Python, SQL, JavaScript, JSON, and YAML, including code chunks in Quarto and R Markdown.</p>
+  </li>
+  <li>
+    <h3>Bring your own theme</h3>
+    <p>Convert any <code>.rstheme</code> file, from your computer or a URL, in the extension or <a href="converter.html">online</a>.</p>
+  </li>
+</ul>
+```
+
+::: {#theme-of-the-day hidden=""}
+
+## Theme of the day {.unnumbered}
+
+Today it's [a theme](themes.qmd){.theme-of-the-day-name}, one of {{< var count.total >}}. [Browse them all](themes.qmd) on a map that puts similar themes close together.
+
+::: {.theme-of-the-day-window}
+:::
+
+:::
+
+## Bring your own theme {.unnumbered}
+
+Have a theme that isn't included, such as one you made yourself? The [Online Converter](converter.qmd) turns any `.rstheme` file into a Positron theme, right in your browser, and shows it next to how it looks in RStudio. The extension can do the same: run **RStudio Themes: Convert RStudio Theme...**.

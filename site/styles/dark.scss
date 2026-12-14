@@ -1,0 +1,55 @@
+/*-- scss:defaults --*/
+// Cosmo, in a soft dark: dark gray-blue rather than near black, with lighter
+// surfaces (the navigation bar, cards, menus). Text on the background is
+// 11:1, muted text 6:1, white on primary 5.1:1
+
+$body-bg: #22272e;
+$body-color: #d5dde6;
+$body-secondary-color: #9da7b3;
+$text-muted: #9da7b3;
+$border-color: #444c56;
+$primary: #2f6fba;
+$secondary: #9da7b3;
+$link-color: #6cb6ff;
+$code-color: #f08cb4;
+$navbar-bg: #2d333b;
+$navbar-fg: #d5dde6;
+$navbar-hl: #ffffff;
+$footer-bg: #22272e;
+$input-bg: #2d333b;
+$input-color: $body-color;
+$input-border-color: #545d68;
+$form-select-bg: #2d333b;
+$form-select-indicator-color: $body-color;
+$light: #373e47;
+$dark: #1c2128;
+$table-color: $body-color;
+$card-bg: #2d333b;
+$code-bg: #2d333b;
+$code-block-bg: #2d333b;
+$code-block-border-left: #545d68;
+$callout-color-tip: #3fb950;
+
+// Menus: lighter than the page, a hovered item lighter still, with light text
+$dropdown-bg: #2d333b;
+$dropdown-border-color: #444c56;
+$dropdown-color: $body-color;
+$dropdown-link-color: $body-color;
+$dropdown-link-hover-color: #ffffff;
+$dropdown-link-hover-bg: #3d4550;
+$dropdown-link-active-color: #ffffff;
+$dropdown-link-active-bg: $primary;
+$dropdown-divider-bg: #444c56;
+
+// Labels like the theme editor's: dark, tinted backgrounds, light text (all 7:1 or more)
+$rt-badge: (
+  ok: (#1d3a29, #8ee6a8),
+  warn: (#3d3420, #f5d47e),
+  info: (#1e3452, #9fcbff),
+  muted: (#373e47, #d0d7df),
+);
+
+// Secondary (outline) buttons, filled in a tinted gray; see site.scss
+$rt-secondary-bg: #373e47;
+$rt-secondary-border: #5a636e;
+$rt-secondary-hover-bg: #444c56;

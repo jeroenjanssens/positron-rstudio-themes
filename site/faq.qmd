@@ -1,0 +1,44 @@
+---
+title: "FAQ"
+description: "Answers to common questions about RStudio Themes for Positron."
+---
+
+## Which theme do I use in RStudio?
+
+Run **RStudio Themes: Use My RStudio Theme** and the extension finds out for you: it reads RStudio's settings (the `editor_theme` preference) on your computer. In RStudio itself, it's under **Tools › Global Options › Appearance › Editor theme**.
+
+## A theme doesn't look exactly like in RStudio. Why?
+
+On purpose, mostly: Positron's syntax highlighting knows more than RStudio's, such as function calls, parameters, and code inside strings, and the extension shows those in the theme's own colors. The colors themselves are RStudio's. Some differences come from Positron's grammars; see [Known differences](how-it-works.qmd#known-differences). Each [theme page](themes.qmd) shows both side by side.
+
+## Why doesn't SQL (or JavaScript) look like in RStudio?
+
+VS Code's grammars split code up differently than RStudio's. In SQL, parentheses aren't marked at all, words like `name` count as keywords, and `NULL` looks like `ON`. In JavaScript, `from` is a keyword.
+
+## Where is the theme I converted?
+
+A converted theme becomes a small extension of its own, called "*theme name* (RStudio theme)". Pick it in **Preferences: Color Theme**. To remove it, uninstall it from the **Extensions** view.
+
+## The shortcuts for switching themes don't work on Windows or Linux
+
+They're only set on macOS. See [Shortcuts on Windows and Linux](installation.qmd#shortcuts-on-windows-and-linux) to assign your own.
+
+## Why do Quarto chunks have no background color?
+
+RStudio's chunk background becomes the Quarto extension's cell background, which is off by default. Set `"quarto.cells.background.color": "useTheme"` in your settings; the extension offers to do this once.
+
+## The Next and Previous commands skip half of the themes
+
+If Positron follows your system's light or dark mode (`window.autoDetectColorScheme`), they stay with themes of the current kind, so the theme doesn't change back when your system does.
+
+## Is my theme uploaded when I use the Online Converter?
+
+No. The converter runs entirely in your browser. When you enter a URL, your browser downloads the file directly from there.
+
+## Can you include my theme?
+
+Gladly, if its license allows it. [Open an issue](https://github.com/jeroenjanssens/positron-rstudio-themes/issues/new?title=Include+theme%3A+) with a link to the theme. Until then, the [Online Converter](converter.qmd) and **RStudio Themes: Convert RStudio Theme...** work for any `.rstheme` file.
+
+## Something's wrong or missing
+
+Please [open an issue on GitHub](https://github.com/jeroenjanssens/positron-rstudio-themes/issues).

@@ -1,0 +1,24 @@
+---
+title: "Fuel economy"
+---
+
+## Cars with good mileage
+
+- From `mtcars`, see [docs](https://rdrr.io) or <span class="note">this</span>
+- **Weight** is in *1000 lbs*, power in _horsepower_
+
+```{r}
+#| label: fig-mpg
+fast <- mtcars |> dplyr::filter(mpg > 25.5, am == 1L) # manual
+plot(fast$hp, fast$mpg, main = "Efficient cars", log = TRUE)
+```
+
+```{python}
+def describe(self, name: str, n=0):
+    return re.sub(r"\s+", "\n", name) if n else print(None)
+```
+
+```{ojs}
+const fast = cars.filter(d => /^Merc/.test(d.name))
+  .map(d => `${d.name}: ${d.mpg}`)
+```

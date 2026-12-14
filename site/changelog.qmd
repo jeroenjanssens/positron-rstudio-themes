@@ -1,0 +1,6 @@
+---
+pagetitle: "Changelog"
+description: "What's new in RStudio Themes for Positron."
+---
+
+{{< include ../CHANGELOG.md >}}

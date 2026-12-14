@@ -1,0 +1,78 @@
+---
+title: "How It Works"
+description: "How RStudio Themes for Positron turns an RStudio theme into a Positron theme, and how the themes are compared."
+---
+
+An `.rstheme` file is CSS for the [Ace editor](https://ace.c9.io) that RStudio uses, plus some rules for RStudio's own interface. A Positron theme is a JSON file with workbench colors and TextMate token colors. The converter, which runs both in the extension and [on this website](converter.qmd), keeps RStudio's colors and uses VS Code's richer syntax highlighting to show more of them.
+
+## The conversion
+
+Resolves colors the way RStudio does
+: It runs a small CSS cascade over the theme's Ace rules for each token type. For example, brackets are `paren.keyword.operator` in RStudio, so `.ace_keyword.ace_operator` beats `.ace_paren`.
+
+Highlights more than RStudio can, with the theme's own colors
+: R function calls and `pkg::` are colored like in RStudio's "Highlight R function calls" mode, and commas like operators. Function definitions, calls, parameters, and `self`/`this` in R, Python, JavaScript, and TypeScript get the theme's colors for those (e.g. `.ace_variable.ace_parameter`). If a theme has no color for something, it looks like in RStudio.
+
+Turns on semantic highlighting
+: Every standard semantic token type (functions, parameters, namespaces, classes, ...) is mapped to the theme's colors, so language servers can add information without introducing foreign colors.
+
+Colors bracket pairs
+: With RStudio's rainbow parentheses: the theme's own (all rsthemes define them), or else RStudio's standard rainbow palette.
+
+Handles embedded code like VS Code's own themes
+: Code inside JavaScript template literals (`${...}`) and Python f-strings (`{...}`) keeps its colors; the rest of the string, including placeholders like `%s` and format specs like `:.2f`, stays string-colored. JSON keys get RStudio's key color.
+
+Highlights Quarto and R Markdown like RStudio
+: Code in chunks gets the same colors as in `.R` and `.py` files. (Positron marks chunk contents as `meta.embedded.block.r` rather than `source.r`, so every language rule covers both.) Headings, bold, italic, inline code, links, lists, and quotes follow RStudio's R Markdown mode, and YAML front matter and `#|` chunk options follow its YAML mode. RStudio's chunk background becomes the Quarto extension's cell background.
+
+Maps other languages generically
+: Ace's token names come from TextMate, so `.ace_support.ace_function` becomes the scope `support.function`, and so on. This covers C++, HTML, CSS, YAML, and others reasonably well. A few extra mappings cover Markdown and Quarto.
+
+Derives the rest of the interface from the editor colors
+: As RStudio does. For rsthemes, which style the whole IDE, it uses their pane, toolbar, tab, border, popup, and scrollbar colors. It also sets Positron-specific colors (console, data grid, tooltips, dialogs) that would otherwise clash.
+
+Keeps the console colors
+: RStudio's 16 ANSI colors (`.xtermColor0` to `15`) become the terminal and console colors.
+
+Fills in the rest of the workbench from the theme's palette
+: So nothing falls back to VS Code's stock colors. Errors, warnings, git, and diff colors come from the console's red, yellow, green, and blue (adjusted to be readable on the editor background). Icons in the outline and autocomplete get the syntax colors of what they stand for (functions, variables, strings, ...). Inlay hints, code blocks in hovers and help, the minimap, the debugger, and Positron's tab strip and activity bar are covered too. Each theme sets about 320 workbench colors.
+
+## Testing
+
+Tests tokenize sample R, Python, SQL, JavaScript, JSON, and Quarto with the grammars Positron uses, and check every token's color for every included theme.
+
+## Known differences
+
+- Positron's R grammar scopes commas like other operators, so a theme that styles punctuation separately (iPlastic) can't be followed.
+- In SQL, VS Code's grammar leaves parentheses unscoped, treats words like `name` as keywords, and gives `NULL` the same scope as `ON`.
+- In JavaScript, `from` is a keyword in VS Code's grammar.
+- RStudio's chunk background and indent-guide styles have no equivalent in Positron.
+
+## The map {#map}
+
+The [map of all themes](themes.qmd) places every theme by its colors. Each theme becomes a vector of its background, text, syntax (comments, keywords, strings, numbers, constants, functions, operators, parameters), selection, and current-line colors in the perceptual [OKLab](https://bottosson.github.io/posts/oklab/) color space, with the background weighted most. [UMAP](https://umap-learn.readthedocs.io) then lays out these vectors in two dimensions, separately for dark and light themes, so that similar themes end up close together. The position on the map has no other meaning.
+
+A theme you convert is placed at the average position of its three closest themes by color, and those are the "closest included themes" the converter shows.
+
+## Characteristics {#characteristics}
+
+The filters on the [Browse Themes](themes.qmd) page, and the tags on each theme's page, are computed from the theme's colors:
+
+Contrast
+: The contrast of the text against the background: *soft* below 7:1, *high* from 15:1, and *standard* in between.
+
+Colors
+: The average chroma (colorfulness in OKLab) of the syntax colors: *muted*, *balanced*, or *vivid*.
+
+Background
+: *Pitch black* for very dark backgrounds, *cool* or *warm* for backgrounds with a noticeable blue or yellow-red tint, and *neutral* otherwise.
+
+Readable colors
+: All syntax colors reach a contrast of 4.5:1 against the background, and comments, which most themes dim on purpose, 3:1 ([WCAG AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)).
+
+Colorblind-friendly
+: The colors of keywords, strings, numbers, comments, and functions stay distinguishable in simulations of deuteranopia and protanopia (red-green colorblindness, [Viénot et al. 1999](https://doi.org/10.1002/(SICI)1520-6378(199908)24:4%3C243::AID-COL5%3E3.0.CO;2-3)). A good sign, not a guarantee.
+
+## For theme authors
+
+Making an RStudio theme? Drop it in the [Online Converter](converter.qmd) to see how it looks in Positron, which characteristics it has, and which themes are most like it. The characteristics above make a good checklist: aim for readable colors, and check the colorblind simulation if your theme relies on red and green.

@@ -1,0 +1,121 @@
+---
+title: "Browse Themes"
+description: "All {{< var count.total >}} included themes: {{< var count.rstudio >}} from RStudio, {{< var count.rsthemes >}} from rsthemes, and {{< var count.community >}} from the community. Filter them by contrast, colorfulness, and more, and click one to compare it with RStudio."
+page-layout: full
+toc: false
+include-after-body:
+  text: |
+    <script type="module" src="/assets/themes.js"></script>
+---
+
+```{=html}
+<div class="filters">
+  <select id="filter-source" class="form-select" aria-label="Source">
+    <option value="all">All sources</option>
+    <option value="rstudio">RStudio</option>
+    <option value="rsthemes">rsthemes</option>
+    <option value="rsthemes-base16">rsthemes base16</option>
+    <option value="community">Community</option>
+  </select>
+  <select id="filter-mode" class="form-select" aria-label="Light or dark">
+    <option value="all">Light and dark</option>
+    <option value="dark">Dark</option>
+    <option value="light">Light</option>
+  </select>
+  <select id="filter-contrast" class="form-select" aria-label="Contrast">
+    <option value="all">Any contrast</option>
+    <option value="soft">Soft contrast</option>
+    <option value="standard">Standard contrast</option>
+    <option value="high">High contrast</option>
+  </select>
+  <select id="filter-colors" class="form-select" aria-label="Colors">
+    <option value="all">Any colors</option>
+    <option value="muted">Muted colors</option>
+    <option value="balanced">Balanced colors</option>
+    <option value="vivid">Vivid colors</option>
+  </select>
+  <select id="filter-background" class="form-select" aria-label="Background">
+    <option value="all">Any background</option>
+    <option value="neutral">Neutral background</option>
+    <option value="cool">Cool tint</option>
+    <option value="warm">Warm tint</option>
+    <option value="black">Pitch black</option>
+  </select>
+</div>
+<div class="filters">
+  <label class="check" title="All syntax colors reach a contrast of 4.5:1 against the background, and comments, which most themes dim on purpose, 3:1 (WCAG AA)">
+    <input id="filter-readable" class="form-check-input" type="checkbox" /> Readable colors
+  </label>
+  <label class="check" title="Keywords, strings, numbers, comments, and functions stay distinguishable in a simulation of red-green colorblindness (deuteranopia and protanopia). A good sign, not a guarantee.">
+    <input id="filter-colorblind" class="form-check-input" type="checkbox" /> Colorblind-friendly
+  </label>
+  <input id="filter-query" class="form-control" type="search" placeholder="Search by name" aria-label="Search themes by name" />
+  <button id="filter-reset" type="button" class="btn btn-sm btn-outline-secondary">Reset</button>
+  <span id="filter-count" class="muted"></span>
+</div>
+```
+
+::: {.panel-tabset}
+
+## Map
+
+Every theme as a donut of its colors around its background color. Similar themes are close together; the position has no other meaning. Hover over a theme to preview it, click to pin it, or use the arrow keys.
+
+```{=html}
+<div class="explore-grid">
+  <svg
+    id="explore-map"
+    class="explore-map"
+    tabindex="0"
+    role="img"
+    aria-label="Map of the included themes. Use the arrow keys to move between themes and Enter to compare one with RStudio."
+  ></svg>
+  <div class="explore-panel" aria-live="polite">
+    <h3 class="explore-title">Hover over a theme</h3>
+    <div class="explore-meta"><div class="explore-source muted"></div><div class="explore-tags"></div></div>
+    <div class="explore-preview editor-frame"></div>
+    <div class="explore-similar"><div class="explore-similar-title muted">Similar themes</div><ul class="explore-similar-list"></ul></div>
+    <div class="explore-actions">
+      <button class="explore-open btn btn-primary" type="button" disabled>Compare with RStudio</button>
+      <a class="explore-page btn btn-outline-secondary" hidden>Theme page</a>
+    </div>
+  </div>
+</div>
+```
+
+## Grid
+
+```{=html}
+<div id="gallery" class="gallery"></div>
+```
+
+:::
+
+```{=html}
+<dialog id="compare" class="compare" aria-labelledby="compare-title">
+  <div class="compare-header">
+    <div>
+      <h2 id="compare-title"></h2>
+      <p id="compare-meta" class="muted"></p>
+    </div>
+    <div class="compare-actions">
+      <a id="compare-page" class="btn btn-outline-secondary">Theme page</a>
+      <a id="compare-edit" class="btn btn-outline-secondary">Customize</a>
+      <button id="compare-close" type="button" class="btn btn-outline-secondary" aria-label="Close">Close</button>
+    </div>
+  </div>
+  <div class="previews"></div>
+</dialog>
+```
+
+## All theme pages {.unnumbered}
+
+::: {.theme-index}
+{{< include _generated/theme-index.md >}}
+:::
+
+::: {.callout-note collapse="true"}
+## How the characteristics are measured
+
+Contrast, colorfulness, and background tint come from the theme's editor colors. **Readable colors** means that all syntax colors reach a contrast of 4.5:1 against the background, and comments, which most themes dim on purpose, 3:1 ([WCAG AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). **Colorblind-friendly** means that keywords, strings, numbers, comments, and functions stay distinguishable in a simulation of red-green colorblindness (deuteranopia and protanopia): a good sign, not a guarantee. See [How It Works](how-it-works.qmd#characteristics) for details.
+:::

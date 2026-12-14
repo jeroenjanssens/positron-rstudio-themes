@@ -1,0 +1,77 @@
+---
+title: "Online Converter"
+description: "Convert any RStudio theme (.rstheme file) into a Positron theme, right in your browser."
+page-layout: full
+toc: false
+include-after-body:
+  text: |
+    <script type="module" src="/assets/converter.js"></script>
+---
+
+Everything happens in your browser; your theme isn't uploaded anywhere. Looking for one of the {{< var count.total >}} included themes? [Browse them](themes.qmd); there's no need to convert those.
+
+```{=html}
+<div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a .rstheme file">
+  <div><strong>Drop a <code>.rstheme</code> file here</strong> or click to choose one</div>
+  <input id="file" type="file" accept=".rstheme,.css,text/css" hidden />
+</div>
+<div class="alternatives">
+  <form id="url-form">
+    <label for="url">Or enter its URL (GitHub links work)</label>
+    <div class="input-group">
+      <input id="url" class="form-control" type="url" required placeholder="https://github.com/user/repo/blob/main/theme.rstheme" />
+      <button type="submit" class="btn btn-primary">Convert</button>
+    </div>
+  </form>
+</div>
+<p id="error" class="alert alert-danger mt-3" hidden></p>
+
+<div id="result" hidden>
+  <div class="result-header">
+    <label for="theme-name">Theme name</label>
+    <input id="theme-name" class="form-control" type="text" spellcheck="false" />
+    <span id="result-origin" class="muted"></span>
+  </div>
+  <p id="bundled-note" class="alert alert-info" hidden></p>
+  <p id="warnings" class="alert alert-warning" hidden></p>
+  <p id="traits" class="muted" hidden></p>
+  <div class="previews"></div>
+  <div class="downloads">
+    <button id="download-vsix" type="button" class="btn btn-primary">Download extension (.vsix)</button>
+    <button id="download-json" type="button" class="btn btn-outline-secondary">Download theme (.json)</button>
+    <button id="customize" type="button" class="btn btn-outline-secondary">Customize in the Theme Editor</button>
+  </div>
+  <p class="muted mt-3">
+    To install the <code>.vsix</code> in Positron, run <kbd>Extensions: Install from VSIX...</kbd> from the Command
+    Palette and choose the file. The theme then appears in the color theme picker (<kbd>Preferences: Color Theme</kbd>).
+  </p>
+
+  <section id="map">
+    <h2>Where it lands</h2>
+    <p id="closest" hidden></p>
+    <p class="muted">
+      Your theme on the map of the included themes, next to the themes most like it. Hover over a theme to preview it,
+      or click <em>Compare with RStudio</em> to open it here.
+    </p>
+    <div class="explore-grid">
+      <svg id="explore-map" class="explore-map" tabindex="0" role="img" aria-label="Map of the included themes, with yours"></svg>
+      <div class="explore-panel" aria-live="polite">
+        <h3 class="explore-title">Hover over a theme</h3>
+        <div class="explore-meta"><div class="explore-source muted"></div><div class="explore-tags"></div></div>
+        <div class="explore-preview editor-frame"></div>
+        <div class="explore-similar"><div class="explore-similar-title muted">Similar themes</div><ul class="explore-similar-list"></ul></div>
+        <div class="explore-actions">
+          <button class="explore-open btn btn-outline-primary" type="button" disabled>Compare with RStudio</button>
+          <a class="explore-page btn btn-outline-secondary" hidden>Theme page</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+```
+
+::: {.callout-tip}
+## Converting in Positron
+
+The extension can convert themes too, including all the themes you added to RStudio at once: run **RStudio Themes: Convert RStudio Theme...**, or right-click a `.rstheme` file in the Explorer and choose **Convert to Positron Theme**. See [How It Works](how-it-works.qmd) for what the converter does.
+:::

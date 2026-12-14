@@ -14,8 +14,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.11.9
       - run: npm ci
       - run: npm run build
+      - run: npm run build:site
       - run: npm run typecheck
       - run: npm test
       - run: npx vsce package --no-dependencies

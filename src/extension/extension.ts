@@ -10,6 +10,7 @@ import { installedThemes, selectedTheme, type InstalledTheme } from "./rstudio.t
 
 const catalog = catalogJson as CatalogEntry[];
 const WEBSITE = "https://positron-rstudio-themes.jeroenjanssens.com";
+const CONVERTER = `${WEBSITE}/converter.html`;
 const PENDING_KEY = "pendingTheme";
 const WELCOMED_KEY = "welcomed";
 const QUARTO_ASKED_KEY = "quartoCellBackgroundAsked";
@@ -27,7 +28,7 @@ export function activate(ctx: vscode.ExtensionContext) {
   register("positronRstudioThemes.randomTheme", randomTheme);
   register("positronRstudioThemes.convertTheme", convertTheme);
   register("positronRstudioThemes.convertFile", convertFile);
-  register("positronRstudioThemes.openWebsite", () => vscode.env.openExternal(vscode.Uri.parse(WEBSITE)));
+  register("positronRstudioThemes.openWebsite", () => vscode.env.openExternal(vscode.Uri.parse(CONVERTER)));
   void run(applyPendingTheme).then(() => run(welcome));
 }
 
@@ -311,8 +312,8 @@ async function convertTheme() {
     { label: "$(link) From URL...", detail: "Download a .rstheme file, e.g. from GitHub", action: askUrl },
     {
       label: "$(globe) Open Online Converter",
-      detail: WEBSITE.replace("https://", ""),
-      action: async () => (await vscode.env.openExternal(vscode.Uri.parse(WEBSITE)), undefined),
+      detail: CONVERTER.replace("https://", ""),
+      action: async () => (await vscode.env.openExternal(vscode.Uri.parse(CONVERTER)), undefined),
     },
   );
   const choice = await vscode.window.showQuickPick(items, {

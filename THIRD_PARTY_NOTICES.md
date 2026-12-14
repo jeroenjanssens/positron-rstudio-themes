@@ -295,3 +295,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Website
+
+The website's previews of RStudio use RStudio's icons
+(`src/site/preview/rstudio-icons/`, taken from RStudio
+https://github.com/rstudio/rstudio), Copyright (C) Posit Software, PBC, licensed
+under the GNU Affero General Public License v3.
+
+The website's previews of Positron use Codicons
+(https://github.com/microsoft/vscode-codicons), Copyright (c) Microsoft
+Corporation. The icons are licensed under the Creative Commons Attribution 4.0
+International license (https://creativecommons.org/licenses/by/4.0/) and the
+code under the MIT License. Neither is part of the extension.

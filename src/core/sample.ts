@@ -1,63 +1,62 @@
-// A sample R script for previews, tokenized twice: with the Ace token types
-// RStudio uses and with the TextMate scopes of Positron's R grammar.
+// The sample the previews show: a Quarto document (sample.qmd) and a few
+// commands in the console. Both apps tokenize it their own way, so each
+// preview draws its app's tokens, from sample-tokens.json (made by
+// `npm run sample` from the real apps; see scripts/sample.ts).
 
-export interface SampleToken {
+import data from "./sample-tokens.json";
+
+/** A token as Positron's grammars give it: its TextMate scopes, outermost first */
+export interface PositronToken {
   text: string;
-  /**
-   * Ace token type, e.g. "paren.keyword.operator". Function calls use the
-   * types of RStudio's "Highlight R function calls" mode. A chain such as
-   * "variable.parameter|identifier" means the first type the theme colors;
-   * RStudio itself shows the last one.
-   */
-  ace: string;
-  /** TextMate scopes, outermost first (without the root "source.r") */
   scopes: string[];
+  /** The semantic token type a language server gives it, which wins over the scopes (see scripts/sample.ts) */
+  semantic?: string;
 }
 
-type Kind = keyof typeof KINDS;
+/** A token as RStudio's Ace gives it, e.g. "identifier.support.function" */
+export interface RStudioToken {
+  text: string;
+  ace: string;
+}
 
-const KINDS = {
-  t: { ace: "text", scopes: [] },
-  c: { ace: "comment", scopes: ["comment.line"] },
-  rx: { ace: "comment", scopes: ["comment.line.roxygen"] },
-  rt: { ace: "keyword", scopes: ["keyword.other"] },
-  rp: { ace: "identifier.support.function", scopes: ["variable.parameter"] },
-  k: { ace: "keyword", scopes: ["keyword"] },
-  kf: { ace: "keyword", scopes: ["meta.function.definition", "keyword.other"] },
-  kb: { ace: "keyword", scopes: ["keyword.other"] },
-  id: { ace: "identifier", scopes: ["variable.object"] },
-  fn: { ace: "identifier.support.function", scopes: ["meta.function-call", "entity.name.function"] },
-  ns: { ace: "identifier.support.class", scopes: ["entity.name.namespace.r"] },
-  arg: { ace: "variable.parameter|identifier", scopes: ["meta.bracket", "variable.parameter"] },
-  par: { ace: "variable.parameter|identifier", scopes: ["meta.function.definition", "variable.parameter"] },
-  op: { ace: "keyword.operator", scopes: ["keyword.operator"] },
-  com: { ace: "punctuation.keyword.operator", scopes: ["keyword.operator"] },
-  p: { ace: "paren.keyword.operator", scopes: ["meta.bracket"] },
-  s: { ace: "string", scopes: ["string.quoted.double"] },
-  n: { ace: "constant.numeric", scopes: ["constant.numeric"] },
-  b: { ace: "constant.language", scopes: ["constant.language"] },
-} satisfies Record<string, { ace: string; scopes: string[] }>;
+/** The file name in both apps */
+export const SAMPLE_FILE = "analysis.qmd";
 
-// prettier-ignore
-const LINES: [Kind, string][][] = [
-  [["c", "# Summarise a numeric vector ----"]],
-  [["kb", "library"], ["p", "("], ["id", "dplyr"], ["p", ")"]],
-  [],
-  [["rx", "#'"], ["c", " "], ["rt", "@param"], ["t", " "], ["rp", "x"], ["c", " A numeric vector"]],
-  [["id", "describe"], ["t", " "], ["op", "<-"], ["t", " "], ["kf", "function"], ["p", "("], ["par", "x"], ["com", ","], ["t", " "], ["par", "na.rm"], ["t", " "], ["op", "="], ["t", " "], ["b", "TRUE"], ["p", ")"], ["t", " "], ["p", "{"]],
-  [["t", "  "], ["k", "if"], ["t", " "], ["p", "("], ["fn", "is.null"], ["p", "("], ["id", "x"], ["p", ")"], ["p", ")"], ["t", " "], ["kb", "return"], ["p", "("], ["b", "NULL"], ["p", ")"]],
-  [["t", "  "], ["id", "m"], ["t", " "], ["op", "<-"], ["t", " "], ["fn", "mean"], ["p", "("], ["id", "x"], ["com", ","], ["t", " "], ["arg", "na.rm"], ["t", " "], ["op", "="], ["t", " "], ["id", "na.rm"], ["p", ")"]],
-  [["t", "  "], ["fn", "sprintf"], ["p", "("], ["s", "\"mean: %.2f (n = %d)\""], ["com", ","], ["t", " "], ["id", "m"], ["com", ","], ["t", " "], ["fn", "length"], ["p", "("], ["id", "x"], ["p", ")"], ["p", ")"]],
-  [["p", "}"]],
-  [],
-  [["id", "mtcars"], ["t", " "], ["op", "|>"]],
-  [["t", "  "], ["ns", "dplyr"], ["op", "::"], ["fn", "filter"], ["p", "("], ["id", "cyl"], ["t", " "], ["op", "=="], ["t", " "], ["n", "4L"], ["com", ","], ["t", " "], ["id", "mpg"], ["t", " "], ["op", ">"], ["t", " "], ["n", "25.5"], ["p", ")"], ["t", " "], ["op", "|>"]],
-  [["t", "  "], ["fn", "summarise"], ["p", "("], ["arg", "avg"], ["t", " "], ["op", "="], ["t", " "], ["fn", "describe"], ["p", "("], ["id", "hp"], ["p", ")"], ["p", ")"]],
-];
+/** The document, as text */
+export const SAMPLE_SOURCE: string = data.source;
+export const SAMPLE_LINES: string[] = SAMPLE_SOURCE.split("\n");
 
-export const SAMPLE: SampleToken[][] = LINES.map((line) =>
-  line.map(([kind, text]) => ({ text, ace: KINDS[kind].ace, scopes: ["source.r", ...KINDS[kind].scopes] })),
-);
+export const POSITRON_SAMPLE: PositronToken[][] = data.positron.lines;
+export const RSTUDIO_SAMPLE: RStudioToken[][] = data.rstudio.lines;
 
-/** Line (0-based) shown as the cursor line in previews */
-export const SAMPLE_ACTIVE_LINE = 6;
+/** The app versions the tokens come from */
+export const SAMPLE_VERSIONS = { positron: data.positron.version, rstudio: data.rstudio.version };
+
+/** Line (0-based) shown as the cursor line in previews: the R chunk's first line of code */
+export const SAMPLE_ACTIVE_LINE = SAMPLE_LINES.findIndex((line) => line.startsWith("fast <-"));
+
+/** The selection in previews: "fast" on the cursor line, with the cursor after it (0-based columns) */
+export const SAMPLE_SELECTION = { line: SAMPLE_ACTIVE_LINE, from: 0, to: 4 };
+
+/**
+ * The other state the theme editor shows, for the current line's color:
+ * the cursor on this empty line (0-based), with nothing selected. Positron
+ * highlights the current line only without a selection; RStudio not by default.
+ */
+export const SAMPLE_CURRENT_LINE = SAMPLE_LINES.indexOf("");
+
+/** The commands run in the console of both apps, for every theme; the last one fails */
+export const CONSOLE_COMMANDS: string[] = data.consoleCommands;
+/** The commands as Positron's R grammar tokenizes them */
+export const POSITRON_CONSOLE: PositronToken[][] = data.positron.console;
+
+/** The output of the second command; the third is an error */
+export const CONSOLE_OUTPUT = ["   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. ", "  10.40   15.43   19.20   20.09   22.80   33.90 "];
+
+/**
+ * The problem Positron's Python checker (Ruff) reports in the sample: `re`
+ * isn't imported. 0-based line and columns.
+ */
+const reLine = SAMPLE_LINES.findIndex((line) => line.includes("re.sub("));
+const reColumn = SAMPLE_LINES[reLine].indexOf("re.sub(");
+export const SAMPLE_PROBLEMS = { count: 1, line: reLine, from: reColumn, to: reColumn + 2 };

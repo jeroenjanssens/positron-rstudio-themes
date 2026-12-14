@@ -1,0 +1,101 @@
+---
+title: "Theme Editor"
+description: "Change any color of a theme, in a preview of Positron: the code's colors, bold and italic, and the colors of Positron's window."
+page-layout: full
+toc: false
+include-after-body:
+  text: |
+    <script type="module" src="/assets/editor.js"></script>
+---
+
+Change any color in the table below the preview, or point at something in the preview to find it in the table. Start from an included theme, or drop an `.rstheme` or a Positron theme (`.json`) anywhere on this page. Your changes stay in this browser, and the link has them too, so you can share it.
+
+```{=html}
+<div class="editor-bar">
+  <label class="editor-field">
+    <span class="muted">Theme</span>
+    <select id="editor-theme" class="form-select" aria-label="Theme to start from"></select>
+  </label>
+  <label class="editor-field">
+    <span class="muted">Name</span>
+    <input id="editor-name" class="form-control" type="text" spellcheck="false" />
+  </label>
+  <div class="editor-actions">
+    <button id="editor-upload" type="button" class="btn btn-outline-secondary" title="Open an .rstheme or a Positron theme (.json)">Open file…</button>
+    <input id="editor-file" type="file" accept=".rstheme,.css,.json,.jsonc,text/css,application/json" hidden />
+    <button id="editor-undo" type="button" class="btn btn-outline-secondary" title="Undo (⌘Z)" disabled>Undo</button>
+    <button id="editor-redo" type="button" class="btn btn-outline-secondary" title="Redo (⇧⌘Z)" disabled>Redo</button>
+    <button id="editor-randomize" type="button" class="btn btn-outline-secondary" title="New, random colors for the code, readable on the background">Randomize</button>
+    <button id="editor-reset" type="button" class="btn btn-outline-secondary" disabled>Reset all</button>
+  </div>
+</div>
+<p id="editor-error" class="editor-error" role="alert" hidden></p>
+
+<div class="editor-stage">
+  <div id="editor-preview" class="editor-preview">
+    <div class="editor-outlines"></div>
+    <div class="editor-tip" hidden></div>
+  </div>
+</div>
+<p id="editor-traits" class="muted editor-traits editor-wide"></p>
+
+<div class="editor-table-bar editor-wide">
+  <input id="editor-search" class="form-control" type="search" placeholder="Search colors and color keys" aria-label="Search colors and color keys" />
+  <select id="editor-filter" class="form-select" aria-label="Show">
+    <option value="all">All</option>
+    <option value="changed">Changed</option>
+    <option value="contrast">Low contrast</option>
+    <option value="preview">In the preview</option>
+  </select>
+  <span id="editor-count" class="muted"></span>
+</div>
+<div id="editor-table-box" class="editor-table-box editor-wide">
+  <table id="editor-table" class="editor-table">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Color</th>
+        <th scope="col" class="editor-flag-col" title="Bold">B</th>
+        <th scope="col" class="editor-flag-col" title="Italic"><i>I</i></th>
+        <th scope="col" class="editor-flag-col" title="Underline"><u>U</u></th>
+        <th scope="col">Notes</th>
+        <th scope="col"><span class="visually-hidden">Reset</span></th>
+      </tr>
+    </thead>
+  </table>
+</div>
+
+<div id="editor-drop" class="editor-drop" hidden><p>Drop an <code>.rstheme</code> or a Positron theme (<code>.json</code>)</p></div>
+
+<section id="editor-export" class="editor-export">
+  <h2>Use it</h2>
+  <div class="editor-downloads">
+    <button id="editor-vsix" type="button" class="btn btn-primary">Download extension (.vsix)</button>
+    <button id="editor-json" type="button" class="btn btn-outline-secondary">Download theme (.json)</button>
+    <button id="editor-rstheme" type="button" class="btn btn-outline-secondary" title="With your changes to the code's and the editor's colors">Download for RStudio (.rstheme)</button>
+    <button id="editor-link" type="button" class="btn btn-outline-secondary">Copy link</button>
+  </div>
+  <p class="muted">
+    To install the <code>.vsix</code> in Positron, run <kbd>Extensions: Install from VSIX...</kbd> from the Command Palette and choose the file.
+  </p>
+  <div id="editor-settings" hidden>
+    <h3>Or keep using the included theme</h3>
+    <p>
+      Add this to your <code>settings.json</code> (<kbd>Preferences: Open User Settings (JSON)</kbd>) to apply your changes to
+      <strong id="editor-settings-theme"></strong>, without installing another extension. You keep getting the theme's updates.
+    </p>
+    <div class="editor-settings-code">
+      <button id="editor-copy-settings" type="button" class="btn btn-sm btn-outline-secondary">Copy</button>
+      <pre><code id="editor-settings-json"></code></pre>
+    </div>
+  </div>
+</section>
+```
+
+::: {.callout-tip collapse="true"}
+## How it works
+
+Your changes are applied the way RStudio would apply them: a code color is a CSS rule for that kind of token, like `.ace_keyword`, and most colors of the window are derived from a few base colors, like the bars and the accent. Change one, and everything derived from it follows, just like when the theme was converted. The color keys at the end of the table are Positron's own; see [Theme Color](https://code.visualstudio.com/api/references/theme-color) for what each one does.
+
+A Positron theme (`.json`) has no RStudio CSS, so there a code color sets the token colors the converter would set for that kind of token, and a color of the window sets its color key and the keys that had the same color.
+:::

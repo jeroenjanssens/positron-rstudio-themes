@@ -31,6 +31,7 @@ import {
   type Declaration,
   type ParsedSelector,
 } from "./css.ts";
+import { resolveStyle } from "./textmate.ts";
 
 export interface TokenColor {
   name?: string;
@@ -61,6 +62,8 @@ export interface ConvertOptions {
   name?: string;
   /** Merge token color rules with the same style (default true; off for tests) */
   mergeRules?: boolean;
+  /** The accent color (links, focus, the active tab's marker, ...); by default picked from the theme's colors */
+  accent?: string;
 }
 
 /**
@@ -223,10 +226,19 @@ class Stylesheet {
     }
   }
 
-  /** Cascade the declarations of all chrome rules with one of these keys. */
+  /**
+   * Cascade the declarations of all chrome rules with one of these keys. The
+   * keys are selectors, normalized like the rules' (see chromeKey), so
+   * `.rstudio-themes-dark-grey .rstudio-themes-background` finds the rules
+   * for `.rstudio-themes-background` in any context.
+   */
   chromeDeclarations(keys: string[]): Map<string, string> {
     const candidates: { important: boolean; rule: IndexedRule; property: string; value: string }[] = [];
-    for (const key of keys) {
+    const normalized = new Set(keys.map((key) => {
+      const selector = parseSelector(key);
+      return selector ? chromeKey(selector) : key;
+    }));
+    for (const key of normalized) {
       for (const rule of this.chrome.get(key) ?? []) {
         for (const [property, d] of rule.declarations) candidates.push({ important: d.important, rule, property, value: d.value });
       }
@@ -322,6 +334,8 @@ const BRIDGES: [scopes: string[], aceType: string][] = [
   [["markup.italic"], "constant.language.boolean.text"],
   [["markup.inline.raw", "markup.raw"], "support.function"],
   [["markup.list", "punctuation.definition.list"], "markup.list"],
+  // The front matter's --- are like a chunk's fences in RStudio
+  [["punctuation.definition.begin.frontmatter", "punctuation.definition.end.frontmatter"], "support.function.codebegin"],
   [["markup.quote"], "string.blockquote"],
   [["string.other.link", "meta.link.inline.markdown string.other.link.title.markdown"], "constant"],
   [["markup.underline.link"], "markup.href"],
@@ -355,7 +369,10 @@ const R_SCOPES: [scopes: string[], aceType: string][] = [
   [["source.r comment", "source.r entity.name.section"], "comment"],
   // Roxygen. Positron doesn't nest these under the comment scope: a tag is a
   // bare keyword.other and its argument a bare variable.parameter
-  [["source.r variable.parameter"], "identifier.support.function"],
+  // Directly under the root (`>`): a rule for any variable.parameter in R would
+  // win over the one for arguments in Quarto cells (VS Code ranks rules by the
+  // length of their parent scope, and meta.embedded.block.r is longer than meta.bracket)
+  [["source.r > variable.parameter"], "identifier.support.function"],
   [["source.r markup.quote", "source.r markup.underline.link"], "support.function"],
   [["source.r markdown.bold", "source.r markdown.italic"], "constant.numeric"],
 ];
@@ -375,6 +392,8 @@ const PYTHON_SCOPES: [scopes: string[], aceType: string][] = [
   [["source.python variable.language.special", "source.python variable.parameter.function.language.special"], "variable.language|identifier"],
   [["source.python storage.type.function", "source.python storage.type.class", "source.python storage.modifier.declaration", "source.python keyword.operator.logical"], "keyword"],
   [["source.python support.type"], "support.function"],
+  // RStudio colors Python's commas, colons, and dots as operators, like R's
+  [["source.python punctuation.separator", "source.python punctuation.section.function.begin", "source.python punctuation.section.class.begin"], "keyword.operator"],
   [["source.python entity.name.function.decorator", "source.python punctuation.definition.decorator"], "constant.language"],
   // RStudio colors f-strings and format strings as plain strings. Keep that
   // for the f prefix, braces, format specs, and placeholders (%s, {x}), but
@@ -419,7 +438,9 @@ const jsScopes = (root: string): [scopes: string[], aceType: string][] => [
     ],
     "identifier",
   ],
-  [[`${root} meta.function-call entity.name.function`], "identifier.support.function"],
+  // Also with the grammar's suffix (entity.name.function.js), which VS Code
+  // ranks first: in Quarto cells, the definition rule would win otherwise
+  [[`${root} meta.function-call entity.name.function`, `${root} meta.function-call entity.name.function.${root.split(".")[1]}`], "identifier.support.function"],
   [[`${root} entity.name.type`], "support.class|identifier"],
   [[`${root} punctuation.definition.template-expression`], "paren.quasi.start"],
   [
@@ -428,6 +449,8 @@ const jsScopes = (root: string): [scopes: string[], aceType: string][] => [
   ],
   [[`${root} punctuation.accessor`, `${root} punctuation.terminator`, `${root} punctuation.separator`], "punctuation.operator"],
   [[`${root} support.variable.property`, `${root} support.constant`], "support.constant"],
+  // An operator in RStudio, storage in VS Code's grammar (storage.type.function.arrow)
+  [[`${root} storage.type.function.arrow`], "keyword.operator"],
 ];
 
 // VS Code's JSON grammar versus Ace's JSON mode, which colors keys as variables
@@ -481,6 +504,9 @@ function withEmbedded(selectors: string[]): string[] {
 function withBasics(root: string, mapping: [string[], string][]): [string[], string][] {
   const basics: [string[], string][] = [
     [[`${root} keyword`], "keyword"],
+    // RStudio's keywords are VS Code's keyword.control.flow and the like; a
+    // theme's own .ace_keyword.ace_control, for other languages, would win for them
+    [[`${root} keyword.control`], "keyword"],
     [[`${root} keyword.operator`], "keyword.operator"],
     [[`${root} storage`, `${root} storage.type`], "storage.type"],
     [[`${root} support.function`], "support.function"],
@@ -493,9 +519,43 @@ function withBasics(root: string, mapping: [string[], string][]): [string[], str
     [[`${root} constant.numeric`], "constant.numeric"],
     [[`${root} constant.language`], "constant.language"],
     [[`${root} string`, `${root} punctuation.definition.string`], "string"],
+    // Its own style, else regular expressions would get the string's bold or italic
+    [[`${root} string.regexp`], "string.regexp"],
     [[`${root} comment`, `${root} punctuation.definition.comment`], "comment"],
   ];
   return [mapping[0], ...basics, ...mapping.slice(1)];
+}
+
+/** The languages' TextMate scopes and the Ace token types they get their style from */
+function scopeMappings(): [language: string, mapping: [scopes: string[], aceType: string][]][] {
+  return [
+    ["R", R_SCOPES],
+    ["Python", withBasics("source.python", PYTHON_SCOPES)],
+    ["SQL", withBasics("source.sql", SQL_SCOPES)],
+    ["JavaScript", withBasics("source.js", jsScopes("source.js"))],
+    ["TypeScript", withBasics("source.ts", jsScopes("source.ts"))],
+    ["TSX", withBasics("source.tsx", jsScopes("source.tsx"))],
+    ["JSON", withBasics("source.json", JSON_SCOPES)],
+    ["YAML", YAML_SCOPES],
+    // Headings in Markdown and Quarto: the text inside has its own scope
+    // (entity.name.section), which generic `entity` rules would color
+    // Markers like ** and > are part of the bold or quote token in RStudio,
+    // but get their own punctuation scope in VS Code
+    ["Markdown", [
+      ...BRIDGES.map(([scopes, type]): [string[], string] => [[...scopes, ...scopes.filter((x) => x.startsWith("markup")).map((x) => `${x} punctuation`)], type]),
+      // RStudio colors a list's marker, not the whole item: the item's text is text
+      [["markup.list meta.paragraph", "markup.list meta.paragraph punctuation"], "text"],
+      // The markers of bold, italic, and code are part of their token in RStudio:
+      // their own rules, which VS Code ranks over ones for any punctuation
+      [["punctuation.definition.bold"], "constant.numeric.text"],
+      [["punctuation.definition.italic"], "constant.language.boolean.text"],
+      [["punctuation.definition.raw"], "support.function"],
+      // Like RStudio's tokens: the # is markup.heading, the words are heading
+      // (themes may color only one of them), and bold, italic, and code in a
+      // heading keep their own colors
+      [["markup.heading", "markup.heading punctuation"], "markup.heading"],
+      [["markup.heading entity.name.section", "heading entity.name.section"], "heading"]]],
+  ];
 }
 
 const fontStyleOf = (s: TokenStyle) => s.fontStyle;
@@ -514,6 +574,9 @@ function pickAccent(sheet: Stylesheet, background: Rgba): Rgba | undefined {
   }
   return best && saturation(best.color) > 0.25 ? best.color : undefined;
 }
+
+/** A color as a translucent one, if it's opaque: for colors drawn over others, like word highlights */
+const translucent = (c: Rgba | undefined) => (c && c.a === 1 ? withAlpha(c, 0.4) : c);
 
 /** Text color (black or white-ish) that's readable on `background`. */
 function readableOn(background: Rgba, light = WHITE, dark = BLACK): Rgba {
@@ -636,22 +699,7 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
     const settings = settingsFor(sheet.tokenStyle(type), false);
     if (Object.keys(settings).length) tokenColors.push({ name: `.ace_${type.replaceAll(".", ".ace_")}`, scope: type, settings });
   }
-  const languages: [string, [string[], string][]][] = [
-    ["R", R_SCOPES],
-    ["Python", withBasics("source.python", PYTHON_SCOPES)],
-    ["SQL", withBasics("source.sql", SQL_SCOPES)],
-    ["JavaScript", withBasics("source.js", jsScopes("source.js"))],
-    ["TypeScript", withBasics("source.ts", jsScopes("source.ts"))],
-    ["TSX", withBasics("source.tsx", jsScopes("source.tsx"))],
-    ["JSON", withBasics("source.json", JSON_SCOPES)],
-    ["YAML", YAML_SCOPES],
-    // Headings in Markdown and Quarto: the text inside has its own scope
-    // (entity.name.section), which generic `entity` rules would color
-    // ...and so would bold, italic, and code inside headings
-    // Markers like ** and > are part of the bold or quote token in RStudio,
-    // but get their own punctuation scope in VS Code
-    ["Markdown", [...BRIDGES.map(([scopes, type]): [string[], string] => [[...scopes, ...scopes.filter((x) => x.startsWith("markup")).map((x) => `${x} punctuation`)], type]), [["markup.heading", "markup.heading entity.name.section", "heading entity.name.section", "markup.heading markup.italic", "markup.heading markup.bold", "markup.heading markup.inline.raw", "markup.heading punctuation", "markup.heading markup.italic punctuation", "markup.heading markup.bold punctuation", "markup.heading markup.inline.raw punctuation"], "markup.heading"]]],
-  ];
+  const languages = scopeMappings();
   for (const [language, mapping] of languages) {
     for (const [scopes, type] of mapping) {
       tokenColors.push({ name: `${language}: Ace ${type}`, scope: withEmbedded(scopes), settings: settingsFor(sheet.chainStyle(type), true) });
@@ -686,7 +734,9 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
     "editor.selectionBackground": selectionColor,
     "editor.inactiveSelectionBackground": withAlpha(selectionSolid, 0.5),
     "editor.selectionHighlightBackground": withAlpha(selectionSolid, 0.35),
-    "editor.wordHighlightBackground": findColor(selectedWord.get("background") ?? selectedWord.get("background-color") ?? "") ?? withAlpha(selectionSolid, 0.3),
+    // Positron draws this on top of the selection, so it mustn't be opaque (RStudio's
+    // Textmate's is): it would hide the selection of the word under the cursor
+    "editor.wordHighlightBackground": translucent(findColor(selectedWord.get("background") ?? selectedWord.get("background-color") ?? "")) ?? withAlpha(selectionSolid, 0.3),
     "editor.wordHighlightBorder": findColor(selectedWord.get("border") ?? selectedWord.get("border-color") ?? ""),
     "editor.findMatchBackground": findLine ? withAlpha(flatten(findLine, background), 0.8) : undefined,
     "editor.findMatchHighlightBackground": withAlpha(selectionSolid, 0.45),
@@ -732,7 +782,8 @@ export function convertRsTheme(css: string, options: ConvertOptions = {}): Conve
   const scrollbar = ui(["*::-webkit-scrollbar-thumb", "::-webkit-scrollbar-thumb"]);
   const input = dark ? mix(pane, foreground, 0.07) : mix(pane, WHITE, 0.6);
   const muted = mix(foreground, background, 0.35);
-  const accent = pickAccent(sheet, background) ?? (dark ? parseColor("#4c9ce0")! : parseColor("#2c6db5")!);
+  const accent =
+    (options.accent ? parseColor(options.accent) : undefined) ?? pickAccent(sheet, background) ?? (dark ? parseColor("#4c9ce0")! : parseColor("#2c6db5")!);
   const onAccent = readableOn(accent, WHITE, mix(background, BLACK, dark ? 0.4 : 0.85));
   const listSelection = flatten(withAlpha(selectionSolid, 0.9), pane);
 
@@ -1109,4 +1160,55 @@ export function aceTokenForeground(css: string, type: string): string {
   const background = parseColor(theme.colors["editor.background"])!;
   const color = new Stylesheet(css).chainStyle(type).color;
   return color ? toHex(flatten(color, background)) : theme.colors["editor.foreground"];
+}
+
+/** Every scope selector the conversion writes, with the Ace type it takes its style from: the common types, then each language's */
+export function scopeSelectors(): [selector: string, aceType: string][] {
+  const result: [string, string][] = COMMON_TYPES.map((type) => [type, type]);
+  for (const [, mapping] of scopeMappings()) for (const [selectors, type] of mapping) for (const selector of withEmbedded(selectors)) result.push([selector, type]);
+  return result;
+}
+
+/** The semantic token selectors the conversion writes, with the Ace types they take their style from */
+export const SEMANTIC_TYPES: readonly (readonly [selector: string, aceType: string])[] = SEMANTIC;
+
+/** The Ace type a converted rule was made from, from its name (".ace_support.ace_function", "R: Ace identifier") */
+function aceTypeOfRule(name: string | undefined): string | undefined {
+  if (!name) return undefined;
+  if (name.startsWith(".ace_")) return name.slice(5).replaceAll(".ace_", ".");
+  return /: Ace (.+)$/.exec(name)?.[1];
+}
+
+/** The rules with each one's index as its "color", to find which rule wins with VS Code's matching */
+const indexed = new WeakMap<TokenColor[], TokenColor[]>();
+function winningRule(rules: TokenColor[], scopes: string[]): number | undefined {
+  let byIndex = indexed.get(rules);
+  if (!byIndex) {
+    byIndex = rules.map((r, i) => ({ scope: r.scope, settings: { foreground: `#${(i + 1).toString(16).padStart(6, "0")}` } }));
+    indexed.set(rules, byIndex);
+  }
+  const winner = resolveStyle({ tokenColors: byIndex }, scopes).foreground;
+  return winner ? parseInt(winner.slice(1), 16) - 1 : undefined;
+}
+
+let generic: TokenColor[] | undefined;
+
+/**
+ * The Ace token type a token with these TextMate scopes (outermost first) gets
+ * its style from: e.g. "keyword" for Python's `def`. A chain like
+ * "variable.parameter|identifier" means the first of these types that the
+ * theme styles. With a converted theme whose rules have their names (from
+ * convertRsTheme(css, { mergeRules: false })), the type of the rule that wins
+ * in that theme, which can be one of the theme's own types (Cobalt's
+ * `.ace_support`); without one, by the conversion's mapping.
+ */
+export function aceTypeForScopes(scopes: string[], theme?: Pick<ColorTheme, "tokenColors">): string {
+  if (theme?.tokenColors.some((r) => r.name)) {
+    const i = winningRule(theme.tokenColors, scopes);
+    const type = i === undefined ? undefined : aceTypeOfRule(theme.tokenColors[i].name);
+    if (type) return type;
+  }
+  generic ??= scopeSelectors().map(([selector, type]) => ({ name: `Ace ${type}`, scope: selector, settings: {} }));
+  const i = winningRule(generic, scopes);
+  return i === undefined ? "text" : generic[i].name!.slice(4);
 }

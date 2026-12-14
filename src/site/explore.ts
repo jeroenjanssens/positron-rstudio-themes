@@ -6,7 +6,8 @@ import type { ColorTheme } from "../core/convert.ts";
 import type { ExploreData, ExploreEntry } from "../core/explore.ts";
 import { distance, featureVector, pieColors, placeOnMap, themePalette } from "../core/explore.ts";
 import { traitTags } from "../core/traits.ts";
-import { positronPreview } from "./preview.ts";
+import { POSITRON_EDITOR, POSITRON_HEIGHT, POSITRON_WIDTH, positronPreview } from "./preview/positron.ts";
+import { cropView } from "./preview/scale.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -15,8 +16,10 @@ export interface ExploreOptions {
   svg: SVGSVGElement;
   panel: HTMLElement;
   fetchTheme: (entry: ExploreEntry) => Promise<ColorTheme>;
-  /** Open a theme in the converter, to compare it with RStudio */
+  /** Compare a theme with RStudio */
   onOpen: (entry: ExploreEntry) => void;
+  /** The page of a theme, for the panel's `.explore-page` link */
+  pageUrl?: (entry: ExploreEntry) => string;
 }
 
 function svg<K extends keyof SVGElementTagNameMap>(tag: K, attributes: Record<string, string | number> = {}) {
@@ -52,7 +55,7 @@ function pie(background: string, slices: string[], r: number): SVGGElement {
   return outer;
 }
 
-export function setUpExplore({ data, svg: map, panel, fetchTheme, onOpen }: ExploreOptions) {
+export function setUpExplore({ data, svg: map, panel, fetchTheme, onOpen, pageUrl }: ExploreOptions) {
   const { width, height, radius: r, themes } = data;
   map.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
@@ -85,37 +88,59 @@ export function setUpExplore({ data, svg: map, panel, fetchTheme, onOpen }: Expl
   let shown: number | undefined;
 
   // ---- Preview panel ----------------------------------------------------
+  // Every part has a fixed height, so the panel doesn't move while hovering:
+  // the name is one line, the details two, and the similar themes three rows
   const title = panel.querySelector<HTMLElement>(".explore-title")!;
-  const meta = panel.querySelector<HTMLElement>(".explore-meta")!;
-  const frame = panel.querySelector<HTMLElement>(".explore-preview")!;
-  const similar = panel.querySelector<HTMLElement>(".explore-similar")!;
+  const source = panel.querySelector<HTMLElement>(".explore-source")!;
+  const tags = panel.querySelector<HTMLElement>(".explore-tags")!;
+  // One view for all themes, so it stays where it was panned to
+  const view = cropView(POSITRON_WIDTH, POSITRON_HEIGHT, POSITRON_EDITOR, { pan: true });
+  panel.querySelector<HTMLElement>(".explore-preview")!.replaceChildren(view.frame);
+  const similar = panel.querySelector<HTMLElement>(".explore-similar-list")!;
   const open = panel.querySelector<HTMLButtonElement>(".explore-open")!;
+  const page = panel.querySelector<HTMLAnchorElement>(".explore-page");
   open.addEventListener("click", () => shown !== undefined && onOpen(themes[shown]));
 
   const SOURCES: Record<string, string> = { rstudio: "RStudio", rsthemes: "rsthemes", "rsthemes-base16": "rsthemes base16", community: "Community" };
+
+  /** A theme's donut from the map, as a small icon */
+  function swatch(theme: ExploreEntry) {
+    const icon = svg("svg", { viewBox: "-9 -9 18 18", width: 16, height: 16, class: "explore-swatch", "aria-hidden": "true" });
+    icon.append(pie(theme.background, theme.slices, 7));
+    return icon;
+  }
 
   function show(i: number | undefined) {
     if (i === undefined || i === shown) return;
     shown = i;
     const theme = themes[i];
     title.textContent = theme.label;
-    meta.textContent = [SOURCES[theme.source] ?? theme.source, theme.dark ? "dark" : "light", ...traitTags(theme.traits), ...(i === pinned ? ["pinned"] : [])].join(" · ");
+    title.title = theme.label;
+    source.textContent = `${SOURCES[theme.source] ?? theme.source} · ${theme.dark ? "dark" : "light"}`;
+    tags.replaceChildren(...traitTags(theme.traits).map((tag) => Object.assign(document.createElement("span"), { className: "explore-tag", textContent: tag })));
     open.disabled = false;
+    if (page && pageUrl) {
+      page.href = pageUrl(theme);
+      page.hidden = false;
+    }
     const nearest = themes
       .map((t, j) => [t, j] as const)
       .filter(([, j]) => j !== i)
       .sort(([a], [b]) => distance(theme.v, a.v) - distance(theme.v, b.v))
-      .slice(0, 4);
+      .slice(0, 3);
     similar.replaceChildren(
-      "Similar: ",
-      ...nearest.flatMap(([t, j], k) => {
-        const button = Object.assign(document.createElement("button"), { type: "button", className: "link", textContent: t.label });
+      ...nearest.map(([t, j]) => {
+        const button = Object.assign(document.createElement("button"), { type: "button", className: "explore-similar-item", title: t.label });
+        button.append(swatch(t), Object.assign(document.createElement("span"), { textContent: t.label }));
         button.addEventListener("click", () => pin(j));
-        return k ? [", ", button] : [button];
+        const item = document.createElement("li");
+        item.append(button);
+        return item;
       }),
     );
     void fetchTheme(theme).then((colors) => {
-      if (shown === i) frame.replaceChildren(positronPreview(colors));
+      // Part of the full window; hover to look around the rest of it
+      if (shown === i) view.show(positronPreview(colors));
     });
     // Neighbors are likely next
     for (const [t] of nearest) void fetchTheme(t);
@@ -145,7 +170,6 @@ export function setUpExplore({ data, svg: map, panel, fetchTheme, onOpen }: Expl
 
   function pin(i: number | undefined) {
     pinned = i;
-    shown = undefined; // refresh the "pinned" note
     update();
   }
 

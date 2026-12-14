@@ -6,7 +6,7 @@ Switching from RStudio to [Positron](https://positron.posit.co)? Bring your them
 
 This extension includes all 34 editor themes that ship with RStudio, the 119 themes from [rsthemes](https://www.garrickadenbuie.com/project/rsthemes/) (including the base16 collection), and 28 popular community themes: [Catppuccin](https://github.com/catppuccin/rstudio), [rscodeio](https://github.com/anthonynorth/rscodeio), [Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme), [rscentheme](https://github.com/florale/rscentheme), [Ben Harrap's themes](https://github.com/benharrap/rsthemes), [Synthwave85](https://github.com/jnolis/synthwave85), [One Dark Pro](https://github.com/johnnybarrels/rstudio-one-dark-pro-theme), [Kiss](https://github.com/rileytwo/kiss), and [Pebble-Safe](https://github.com/DesiQuintans/Pebble-safe). It also converts any other RStudio theme (`.rstheme` file), such as the ones you added to RStudio yourself.
 
-Try the themes and the converter online at **https://positron-rstudio-themes.jeroenjanssens.com**, where you can also explore all themes on a map that puts similar themes close together, and filter them by contrast, colorfulness, background tint, readable colors, and colorblind-friendliness.
+The website, **https://positron-rstudio-themes.jeroenjanssens.com**, has [installation instructions](https://positron-rstudio-themes.jeroenjanssens.com/installation.html), a page for every theme, an [Online Converter](https://positron-rstudio-themes.jeroenjanssens.com/converter.html), and a [map of all themes](https://positron-rstudio-themes.jeroenjanssens.com/themes.html) that puts similar themes close together, with filters for contrast, colorfulness, background tint, readable colors, and colorblind-friendliness.
 
 ## Features
 
@@ -34,38 +34,34 @@ Each converted theme becomes a small extension of its own, called "<theme name> 
 
 ## How the conversion works
 
-An `.rstheme` file is CSS for the Ace editor that RStudio uses, plus some rules for RStudio's own UI. The converter keeps RStudio's colors and uses VS Code's richer syntax highlighting to show more of them:
-
-- **Resolves colors the way RStudio does.** It runs a small CSS cascade over the theme's Ace rules for each token type, e.g. brackets are `paren.keyword.operator` in RStudio, so `.ace_keyword.ace_operator` beats `.ace_paren`.
-- **Highlights more than RStudio can, with the theme's own colors.** R function calls and `pkg::` are colored like in RStudio's "Highlight R function calls" mode, and commas like operators. Function definitions, calls, parameters, and `self`/`this` in R, Python, JavaScript, and TypeScript get the theme's colors for those (e.g. `.ace_variable.ace_parameter`). If a theme has no color for something, it looks like in RStudio.
-- **Turns on semantic highlighting.** Every standard semantic token type (functions, parameters, namespaces, classes, ...) is mapped to the theme's colors, so language servers can add information without introducing foreign colors.
-- **Colors bracket pairs** with RStudio's rainbow parentheses: the theme's own (all rsthemes define them), or else RStudio's standard rainbow palette.
-- **Handles embedded code like VS Code's own themes.** Code inside JavaScript template literals (`${...}`) and Python f-strings (`{...}`) keeps its colors; the rest of the string, including placeholders like `%s` and format specs like `:.2f`, stays string-colored. JSON keys get RStudio's key color.
-- **Highlights Quarto and R Markdown like RStudio.** Code in chunks gets the same colors as in `.R` and `.py` files (Positron marks chunk contents as `meta.embedded.block.r` rather than `source.r`, so every language rule covers both). Headings, bold, italic, inline code, links, lists, and quotes follow RStudio's R Markdown mode, and YAML front matter and `#|` chunk options follow its YAML mode. RStudio's chunk background becomes the Quarto extension's cell background; the extension offers once to turn that on (`"quarto.cells.background.color": "useTheme"`).
-- **Maps other languages generically.** Ace's token names come from TextMate, so `.ace_support.ace_function` becomes the scope `support.function`, and so on. This covers C++, HTML, CSS, YAML, and others reasonably well. A few extra mappings cover Markdown and Quarto.
-- **Derives the rest of the UI** from the editor colors, as RStudio does. For rsthemes, which style the whole IDE, it uses their pane, toolbar, tab, border, popup, and scrollbar colors. It also sets Positron-specific colors (console, data grid, tooltips, dialogs) that would otherwise clash.
-- **Keeps the console colors**: RStudio's 16 ANSI colors (`.xtermColor0`-`15`) become the terminal and console colors.
-- **Fills in the rest of the workbench from the theme's palette**, so nothing falls back to VS Code's stock colors: errors, warnings, git and diff colors come from the console's red, yellow, green, and blue (adjusted to be readable on the editor background); icons in the outline and autocomplete get the syntax colors of what they stand for (functions, variables, strings, ...); and inlay hints, code blocks in hovers and help, the minimap, the debugger, and Positron's tab strip and activity bar are covered too. Each theme sets about 320 workbench colors.
-
-Tests tokenize sample R, Python, SQL, JavaScript, JSON, and Quarto with the grammars Positron uses and check every token's color for every included theme.
-
-Known differences: Positron's R grammar scopes commas like other operators, so a theme that styles punctuation separately (iPlastic) can't be followed. In SQL, VS Code's grammar leaves parentheses unscoped, treats words like `name` as keywords, and gives `NULL` the same scope as `ON`. In JavaScript, `from` is a keyword in VS Code's grammar. RStudio's chunk background and indent-guide styles have no equivalent in Positron.
+An `.rstheme` file is CSS for the Ace editor that RStudio uses, plus some rules for RStudio's own UI. The converter keeps RStudio's colors, uses VS Code's richer syntax highlighting to show more of them (function calls, parameters, rainbow parentheses, embedded code, Quarto chunks), and derives about 320 workbench colors from the theme's palette, so nothing falls back to VS Code's stock colors. Tests tokenize sample R, Python, SQL, JavaScript, JSON, and Quarto with the grammars Positron uses and check every token's color for every included theme. See [How It Works](https://positron-rstudio-themes.jeroenjanssens.com/how-it-works.html) for the details and the known differences.
 
 ## Development
 
 ```sh
 npm install
-npm run build        # themes/, the Explore map, dist/extension.cjs, and site-dist/
+npm run build        # themes/, the Explore map, and dist/extension.cjs
 npm test
-npm run watch:site   # http://localhost:8123
+npm run build:site   # the website, in site/_site/ (needs Quarto)
+npm run dev:site     # preview the website, with live reload
 npm run package      # positron-rstudio-themes-<version>.vsix
 npm run fetch-themes # update vendor/ from RStudio and rsthemes
 npm run screenshots  # images/theme-stripes.png (macOS, needs Positron and R)
+npm run previews     # compare the website's previews with the real RStudio and Positron
+npm run sample       # tokenize the previews' sample with the real RStudio and Positron
 ```
 
 `npm run screenshots` opens Positron in a fresh, separate profile, takes a screenshot with every theme (`screenshots/`), and combines them into one image with a diagonal stripe per theme, from light to dark. It takes about 6 minutes; leave the window alone while it runs. Use `npm run screenshots:capture -- --only "<label>"` to retake some themes and `npm run screenshots:compose` to rebuild the image (add `-- --layout bands` or `-- --layout tiles` for horizontal bands or a grid).
 
-The converter (`src/core/`) has no dependencies on Node or VS Code. The extension (`src/extension/`), the website (`src/site/`), and the build script (`scripts/build-themes.ts`) all use it.
+The website's previews of RStudio and Positron (`src/site/preview/`) are built from measurements of the real apps. `npm run previews` takes screenshots of RStudio, Positron, and the previews with a few themes, in the same state, and puts them side by side in `screenshots/previews/compare/`. It also saves the layout of each real window (every element's position, size, font, and colors) next to the screenshots, to update the previews when RStudio or Positron changes. It needs macOS, RStudio, Positron, and R, and uses separate, throwaway settings for both apps; quit RStudio first, because it allows only one instance.
+
+The previews show a Quarto document, `src/core/sample.qmd`. Each app tokenizes it its own way, so each preview draws its own app's tokens, from `src/core/sample-tokens.json`. `npm run sample` makes that file with the grammars of the installed Positron (and its Quarto extension) and with RStudio itself; run it after changing the sample or updating either app.
+
+The Theme Editor (`site/editor.qmd`, `src/site/editor.ts`) edits a theme in parts (`src/core/edits.ts`): most edits are CSS rules appended to the `.rstheme`, which the converter reads like the theme's own, so everything it derives from them follows. `npm run previews:positron -- --edits edits.json`, `previews:mocks -- --edits edits.json`, and `previews:compose -- --edits edits.json` compare Positron with edited themes installed against the editor's preview.
+
+The converter (`src/core/`) has no dependencies on Node or VS Code. The extension (`src/extension/`), the website's scripts (`src/site/`), and the build script (`scripts/build-themes.ts`) all use it.
+
+The website is a [Quarto](https://quarto.org) website in `site/`. `scripts/prepare-site.js` bundles the scripts from `src/site/` into `site/assets/`, copies the themes into `site/data/`, and generates a page for every theme (`site/themes/`), the theme counts (`site/_variables.yml`), and the tables of commands and collections (`site/_generated/`) from the catalog and `package.json`. All of these are generated, so they aren't in git.
 
 ## Acknowledgments
 

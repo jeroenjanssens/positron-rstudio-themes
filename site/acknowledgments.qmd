@@ -1,0 +1,32 @@
+---
+title: "Acknowledgments"
+description: "The people who made the themes in RStudio Themes for Positron, and the projects it builds on."
+---
+
+This extension exists thanks to the people who made these themes. Thank you for sharing your work so freely! Every theme is used under its own license; see [the third-party notices](https://github.com/jeroenjanssens/positron-rstudio-themes/blob/main/THIRD_PARTY_NOTICES.md).
+
+## The themes
+
+- **RStudio's editor themes**, by [Posit](https://posit.co) and the RStudio team. Most are adapted from themes for the [Ace editor](https://ace.c9.io), which in turn build on classics such as Tomorrow by Chris Kempson, Monokai by Wimer Hazenberg, Solarized by Ethan Schoonover, and Dracula by Zeno Rocha.
+- **[rsthemes](https://github.com/gadenbuie/rsthemes)**, by [Garrick Aden-Buie](https://www.garrickadenbuie.com), with palettes by many others: [base16](https://github.com/chriskempson/base16) (Chris Kempson and contributors), [Fairyfloss](https://github.com/sailorhg/fairyfloss) (Amy Wibowo), [Flat White](https://github.com/biletskyy/flatwhite-syntax) (Dmitry Biletskyy), [Nord](https://github.com/arcticicestudio/nord) (Sven Greb), [Oceanic Plus](https://github.com/marcoms/oceanic-plus) (Marco Scannadinari), One Dark and One Light (the Atom team), [Solarized](https://ethanschoonover.com/solarized) (Ethan Schoonover), [Horizon](https://horizontheme.netlify.app) (Jonathan Olaleye), [a11y-syntax-highlighting](https://github.com/ericwbailey/a11y-syntax-highlighting) (Eric Bailey), [Night Owl](https://github.com/sdras/night-owl-vscode-theme) (Sarah Drasner; first brought to RStudio by [Mara Averick](https://github.com/batpigandme/night-owlish)), [Material](https://material-theme.com) (contributed by Zac de Lusignan), [Serendipity](https://wvsc.dev) (wickedtemplates), [Embark](https://github.com/embark-theme) (Eric Hunt), [Everforest](https://github.com/sainnhe/everforest) (sainnhe), [Rosé Pine](https://rosepinetheme.com) (the Rosé Pine team), Elm, and Yule RStudio (Garrick Aden-Buie).
+- **[Catppuccin](https://github.com/catppuccin/rstudio)**, by the Catppuccin team.
+- **[rscodeio](https://github.com/anthonynorth/rscodeio)**, by Anthony North, with Miles McBain.
+- **[Mojave Dark](https://github.com/patrickshox/Mojave-Dark-RStudio-Theme)**, by Patrick Botros.
+- **[rscentheme](https://github.com/florale/rscentheme)**, by Flora Le.
+- **[Corymbia, Ghost Gum, Knitted, Noodle, and Rosalie](https://github.com/benharrap/rsthemes)**, by Ben Harrap.
+- **[Synthwave85](https://github.com/jnolis/synthwave85)**, by Jacqueline Nolis.
+- **[One Dark Pro](https://github.com/johnnybarrels/rstudio-one-dark-pro-theme)** for RStudio, by johnnybarrels.
+- **[Kiss](https://github.com/rileytwo/kiss)**, by Riley Roach.
+- **[Pebble-Safe](https://github.com/DesiQuintans/Pebble-safe)**, by Desi Quintans.
+
+## Where they come from
+
+Each collection, the exact version the themes were taken from, and its license.
+
+{{< include _generated/collections.md >}}
+
+## Thanks also to
+
+- [Isabella Velásquez](https://ivelasq.rbind.io), for her inspiring blog post [about bringing Tomorrow Night Bright to Positron](https://ivelasq.rbind.io/blog/positron-theme/). It showed how much the colors around the editor matter, pointed to RStudio's own rainbow parentheses, and made a strong case for restraint in syntax highlighting. Thanks also to Gustavo Velásquez, with whom she made the Tomorrow Night Bright (R Classic) theme.
+- Max Alletsee, whose [collection of RStudio themes](https://github.com/max-alletsee/rstudio-themes) helped find the community themes.
+- The Positron and Quarto teams, whose syntax grammars the tests check every theme against, and the makers of [vscode-textmate](https://github.com/microsoft/vscode-textmate), [umap-js](https://github.com/PAIR-code/umap-js), [fflate](https://github.com/101arrowz/fflate), [esbuild](https://esbuild.github.io), and [Vitest](https://vitest.dev). This website is made with [Quarto](https://quarto.org), and its previews use RStudio's own icons (by Posit, [AGPL-3.0](https://github.com/rstudio/rstudio/blob/main/COPYING)) and Positron's, [Codicons](https://github.com/microsoft/vscode-codicons) by Microsoft ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
