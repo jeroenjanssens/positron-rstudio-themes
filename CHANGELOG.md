@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- The first release published from GitHub Actions, with Open VSX trusted publishing. No changes to the extension itself.
+
 ## 0.1.1
 
 - A new icon: the hex logo, with stripes in the colors of the themes.

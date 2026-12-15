@@ -2,7 +2,7 @@
   "name": "positron-rstudio-themes",
   "displayName": "RStudio Themes for Positron",
   "description": "All of RStudio's editor themes and rsthemes for Positron, plus a converter for your own .rstheme files.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "jeroenjanssens",
   "author": "Jeroen Janssens",
   "license": "MIT",
