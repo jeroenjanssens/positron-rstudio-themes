@@ -42,7 +42,7 @@ const themes = await Promise.all(
 // light on the right), sized by the number of themes.
 const margin = RADIUS + 4;
 const TOP = 30; // room for the group labels
-const points = themes.map(() => ({ x: 0, y: 0 }));
+const points = themes.map(() => ({ x: 0, y: 0, minX: 0, maxX: 0 }));
 const regions: { label: string; x: number; width: number }[] = [];
 let left = 0;
 for (const dark of [true, false]) {
@@ -56,6 +56,9 @@ for (const dark of [true, false]) {
   const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   embedding.forEach(([x, y], k) => {
     points[members[k][1]] = {
+      // Keep each pie in its own group's part of the map
+      minX: left + margin,
+      maxX: left + width - margin,
       x: left + margin + ((x - minX) / (maxX - minX)) * (width - 2 * margin),
       y: TOP + margin + ((y - minY) / (maxY - minY)) * (HEIGHT - TOP - 2 * margin),
     };
@@ -82,7 +85,7 @@ for (let round = 0; round < 400; round++) {
     }
   }
   for (const p of points) {
-    p.x = Math.min(WIDTH - margin, Math.max(margin, p.x));
+    p.x = Math.min(p.maxX, Math.max(p.minX, p.x));
     p.y = Math.min(HEIGHT - margin, Math.max(TOP + margin, p.y));
   }
   if (!moved) break;
