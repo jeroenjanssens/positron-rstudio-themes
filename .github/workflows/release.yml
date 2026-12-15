@@ -1,0 +1,57 @@
+# Publish a release to Open VSX when a version tag is pushed:
+#
+#   git tag v0.1.2 && git push origin v0.1.2
+#
+# The tag must match the version in package.json. Publishing uses Open VSX's
+# trusted publishing: this workflow (release.yml in this repository) is
+# registered as a trusted publisher of the jeroenjanssens namespace, so Open
+# VSX exchanges the workflow's OIDC token for a short-lived publishing token
+# and no access token is stored as a secret.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      # Make the GitHub release
+      contents: write
+      # Get the OIDC token for trusted publishing
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check the tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match package.json's version $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm ci
+      # Makes src/generated/, which the typecheck and tests need
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run package
+      - name: Publish to Open VSX
+        run: npx --yes ovsx@^1.5.0 publish "positron-rstudio-themes-$VERSION.vsix" --trusted-publishing
+      - name: Make the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The release notes: this version's section of CHANGELOG.md
+          awk -v v="$VERSION" '$0 == "## " v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" "positron-rstudio-themes-$VERSION.vsix" \
+            --title "$VERSION" --notes-file notes.md
