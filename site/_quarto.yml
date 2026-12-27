@@ -67,6 +67,7 @@ format:
     include-in-header:
       text: |
         <link rel="stylesheet" href="/assets/codicons/codicon.css">
+        <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "dd1db00dcad3481a9186ee5748cbbcb4"}'></script>
     toc: true
     link-external-newwindow: false
     anchor-sections: true
